@@ -1228,10 +1228,17 @@
             }
 
             function handleChapterEnd() {
-                if (state.sleepMode === 'chapter') {
-                    setSleepTimer('0');
-                    stop();
-                    return;
+                if (state.sleepMode && state.sleepMode.startsWith('chapter')) {
+                    state.sleepChaptersLeft = Math.max(0, (state.sleepChaptersLeft || 1) - 1);
+                    if (state.sleepChaptersLeft <= 0) {
+                        setSleepTimer('0');
+                        stop();
+                        return;
+                    }
+                    const label = document.getElementById('audioTimerLabel');
+                    const btn = document.getElementById('audioTimerBtn');
+                    if (label) label.innerText = `• Còn ${state.sleepChaptersLeft} chương`;
+                    if (btn) btn.innerText = `⏱ ${state.sleepChaptersLeft}c`;
                 }
                 if (state.settings.autoNext && currentChapterIndex < chapters.length - 1) {
                     nextChapter();
@@ -1396,23 +1403,61 @@
                 saveSettings();
             }
 
+            const SLEEP_PRESETS = ['0', '15', '30', '45', '60', 'chapter-1', 'chapter-2'];
+
+            function cycleSleepTimer() {
+                const idx = SLEEP_PRESETS.indexOf(state.sleepMode);
+                const next = SLEEP_PRESETS[(idx + 1) % SLEEP_PRESETS.length];
+                setSleepTimer(next);
+            }
+
             function setSleepTimer(mode) {
                 if (state.sleepInterval) {
                     clearInterval(state.sleepInterval);
                     state.sleepInterval = null;
                 }
-                state.sleepMode = mode;
-                document.getElementById('audioTimerSelect').value = mode;
+                const selectEl = document.getElementById('audioTimerSelect');
                 const label = document.getElementById('audioTimerLabel');
+                const btn = document.getElementById('audioTimerBtn');
+
+                if (mode === 'custom') {
+                    const input = prompt('Nhập số phút muốn hẹn giờ tắt (1 - 360):', '20');
+                    const customMins = parseInt(input, 10);
+                    if (!customMins || customMins <= 0 || customMins > 360) {
+                        if (selectEl) selectEl.value = state.sleepMode || '0';
+                        return;
+                    }
+                    mode = String(customMins);
+                }
+
+                state.sleepMode = mode;
+                state.sleepChaptersLeft = 0;
+
+                if (selectEl) {
+                    const hasOpt = Array.from(selectEl.options).some(o => o.value === mode);
+                    if (!hasOpt) {
+                        const opt = document.createElement('option');
+                        opt.value = mode;
+                        opt.textContent = `${mode} phút (Tùy chỉnh)`;
+                        selectEl.appendChild(opt);
+                    }
+                    selectEl.value = mode;
+                }
 
                 if (mode === '0') {
-                    label.style.display = 'none';
+                    if (label) label.style.display = 'none';
+                    if (btn) btn.innerText = '⏱';
                     return;
                 }
 
-                if (mode === 'chapter') {
-                    label.style.display = 'inline';
-                    label.innerText = '• Tắt cuối chương';
+                if (mode.startsWith('chapter')) {
+                    const count = parseInt(mode.split('-')[1] || '1', 10);
+                    state.sleepChaptersLeft = count;
+                    if (label) {
+                        label.style.display = 'inline';
+                        label.innerText = count === 1 ? '• Tắt cuối chương' : `• Còn ${count} chương`;
+                    }
+                    if (btn) btn.innerText = `⏱ ${count}c`;
                     return;
                 }
 
@@ -1428,8 +1473,11 @@
                     const totalSec = Math.ceil(leftMs / 1000);
                     const m = Math.floor(totalSec / 60);
                     const s = String(totalSec % 60).padStart(2, '0');
-                    label.style.display = 'inline';
-                    label.innerText = `• Hẹn tắt ${m}:${s}`;
+                    if (label) {
+                        label.style.display = 'inline';
+                        label.innerText = `• Hẹn tắt ${m}:${s}`;
+                    }
+                    if (btn) btn.innerText = `⏱ ${m}p`;
                 };
                 updateTimerText();
                 state.sleepInterval = setInterval(updateTimerText, 1000);
