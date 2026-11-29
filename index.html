@@ -1160,8 +1160,14 @@
                     .replace(/\s+/g, ' ')
                     .trim();
                 if (seamless && s.length > 0) {
-                    // Convert short trailing period to comma so TTS flows smoothly into next line
-                    s = s.replace(/\.$/, ',');
+                    // Convert sentence-ending punctuation (except decimal/version dots between digits) to commas
+                    s = s
+                        .replace(/(?<!\d)\.(?!\d)/g, ',')
+                        .replace(/[!?！？;；:：—–]+/g, ',')
+                        .replace(/(\s*,\s*)+/g, ', ')
+                        .replace(/^,\s*/, '')
+                        .trim();
+                    if (s && !s.endsWith(',')) s += ',';
                 }
                 return s;
             }
