@@ -20,5 +20,16 @@
     "chapterCount": 0,
     "latestChapter": "Đang cập nhật",
     "path": "books/ngu-linh-can/chapters.json"
+  },
+  {
+    "id": "tien-dao-thien-kieu",
+    "title": "Hóa Ra Ta Là Tiên Đạo Thiên Kiêu",
+    "author": "Thố Lục Hương",
+    "tag": "Tiên Hiệp • Lưỡng Giới",
+    "protagonist": "Trần Chuyết",
+    "description": "Tiên lịch năm 14994, tháng Bảy. Trần Chuyết thi đỗ Học viện Kỹ thuật Nghề nghiệp Luyện đan thành phố Thái Thanh, vay tiền cấy ghép một chiếc linh căn nhân tạo hệ Mộc hạ phẩm, vốn chỉ định ngoan ngoãn đi làm công nhân dây chuyền lắp ráp kiếm tiền dưỡng lão. Nào ngờ vừa mới luyện khí, viên Phá Giới Châu bí ẩn lại đưa cả thân xác cậu xuyên tới một thế giới tu tiên cổ xưa — nơi thứ công nghệ tu tiên đại trà và linh căn nhân tạo của cậu khiến các tông môn cổ đại phải kinh ngạc tôn sùng như một vị Tiên Đạo Thiên Kiêu hiếm có!",
+    "chapterCount": 60,
+    "latestChapter": "Chương 60: Cổ pháp rèn thể sao sánh nổi công nghệ hiện đại!",
+    "path": "books/tien-dao-thien-kieu/chapters.json"
   }
 ]

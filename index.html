@@ -383,6 +383,220 @@
                 font-size: 26px;
             }
         }
+
+        /* ============ Audio Player & Highlight ============ */
+        .reader-body p {
+            border-radius: 6px;
+            padding: 4px 10px;
+            margin-left: -10px;
+            margin-right: -10px;
+            border-left: 3px solid transparent;
+            transition: background-color 0.2s, border-color 0.2s;
+        }
+
+        .audio-mode .reader-body p {
+            cursor: pointer;
+        }
+
+        .audio-mode .reader-body p:hover {
+            background: rgba(148, 163, 184, 0.08);
+        }
+
+        .reader-body p.reading-active {
+            background: var(--accent-glow);
+            border-left-color: var(--accent);
+        }
+
+        .reader-view.has-audio-bar .reader-container {
+            padding-bottom: 160px;
+        }
+
+        .audio-player-bar {
+            position: fixed;
+            bottom: 0;
+            left: 320px;
+            right: 0;
+            background: var(--sidebar-bg);
+            border-top: 1px solid var(--border-color);
+            z-index: 90;
+            display: none;
+            flex-direction: column;
+            box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.25);
+        }
+
+        .audio-player-bar.visible {
+            display: flex;
+        }
+
+        .audio-progress-track {
+            width: 100%;
+            height: 3px;
+            background: var(--border-color);
+        }
+
+        .audio-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent);
+            transition: width 0.25s ease;
+        }
+
+        .audio-bar-inner {
+            max-width: 860px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 10px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .audio-info {
+            display: flex;
+            flex-direction: column;
+            min-width: 140px;
+            flex: 1;
+        }
+
+        .audio-info-title {
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 240px;
+        }
+
+        .audio-info-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .audio-controls {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .audio-btn-primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #ffffff;
+            padding: 7px 14px;
+        }
+
+        .audio-btn-primary:hover {
+            opacity: 0.9;
+            color: #ffffff;
+        }
+
+        .audio-extras {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            position: relative;
+        }
+
+        .audio-settings-popover {
+            position: absolute;
+            bottom: calc(100% + 12px);
+            right: 0;
+            width: 300px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 120;
+        }
+
+        .audio-settings-popover.open {
+            display: flex;
+        }
+
+        .audio-setting-row {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            font-size: 13px;
+        }
+
+        .audio-setting-row label {
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .audio-setting-row select {
+            background: var(--sidebar-bg);
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 6px 8px;
+            font-size: 13px;
+            outline: none;
+            width: 100%;
+        }
+
+        .audio-setting-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .audio-setting-toggle input {
+            accent-color: var(--accent);
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .audio-resume-banner {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-left: 3px solid var(--accent);
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-bottom: 24px;
+            font-size: 13px;
+        }
+
+        .audio-resume-banner.visible {
+            display: flex;
+        }
+
+        @media (max-width: 900px) {
+            .audio-player-bar {
+                left: 0;
+            }
+            .audio-bar-inner {
+                padding: 10px 14px;
+            }
+            .audio-info {
+                flex-basis: 100%;
+            }
+            .audio-info-title {
+                max-width: 100%;
+            }
+            .audio-settings-popover {
+                right: 0;
+                width: min(300px, calc(100vw - 28px));
+            }
+        }
     </style>
 </head>
 <body>
@@ -425,6 +639,7 @@
                     <button onclick="changeFontSize(1)">A+</button>
                 </div>
                 <div class="btn-group">
+                    <button id="toggleAudioBtn" onclick="AudioReader.toggleBar()" title="Nghe truyện Audio">🎧 Nghe</button>
                     <button onclick="setTheme('dark')">🌙 Tối</button>
                     <button onclick="setTheme('sepia')">📜 Giấy</button>
                     <button onclick="setTheme('light')">☀️ Sáng</button>
@@ -432,6 +647,13 @@
             </div>
 
             <div class="reader-container">
+                <div class="audio-resume-banner" id="audioResumeBanner">
+                    <span id="audioResumeText">Bạn đang nghe dở chương này.</span>
+                    <div class="btn-group">
+                        <button onclick="AudioReader.resumeSaved()">▶ Nghe tiếp</button>
+                        <button onclick="AudioReader.dismissResumeBanner()">✕</button>
+                    </div>
+                </div>
                 <h2 class="reader-title" id="chapterTitle">Đang tải...</h2>
                 <div class="reader-meta" id="chapterMeta">Đang chuẩn bị dữ liệu</div>
                 <div class="reader-body" id="chapterContent"></div>
@@ -442,6 +664,71 @@
                 </div>
             </div>
         </main>
+
+        <div class="audio-player-bar" id="audioPlayerBar">
+            <div class="audio-progress-track">
+                <div class="audio-progress-fill" id="audioProgressFill"></div>
+            </div>
+            <div class="audio-bar-inner">
+                <div class="audio-info">
+                    <div class="audio-info-title" id="audioChapterLabel">Sẵn sàng nghe</div>
+                    <div class="audio-info-sub">
+                        <span id="audioParaLabel">Đoạn 0 / 0</span>
+                        <span id="audioTimerLabel" style="display:none"></span>
+                    </div>
+                </div>
+
+                <div class="audio-controls">
+                    <button onclick="AudioReader.prevPara()" title="Đoạn trước">⏮</button>
+                    <button class="audio-btn-primary" id="audioPlayPauseBtn" onclick="AudioReader.togglePlay()">▶ Phát</button>
+                    <button onclick="AudioReader.nextPara()" title="Đoạn sau">⏭</button>
+                    <button onclick="AudioReader.stop()" title="Dừng hẳn">⏹</button>
+                </div>
+
+                <div class="audio-extras">
+                    <button id="audioRateBtn" onclick="AudioReader.cycleRate()" title="Đổi tốc độ đọc">1.0x</button>
+                    <button onclick="AudioReader.toggleSettings()" title="Cài đặt âm thanh">⚙️</button>
+                    <button onclick="AudioReader.closeBar()" title="Ẩn trình phát">✕</button>
+
+                    <div class="audio-settings-popover" id="audioSettingsPopover">
+                        <div class="audio-setting-row">
+                            <label for="audioVoiceSelect">Giọng đọc (ưu tiên Tiếng Việt)</label>
+                            <select id="audioVoiceSelect" onchange="AudioReader.setVoice(this.value)"></select>
+                        </div>
+                        <div class="audio-setting-row">
+                            <label for="audioRateSelect">Tốc độ đọc</label>
+                            <select id="audioRateSelect" onchange="AudioReader.setRate(parseFloat(this.value))">
+                                <option value="0.75">0.75x (Chậm)</option>
+                                <option value="1">1.0x (Bình thường)</option>
+                                <option value="1.25">1.25x (Hơi nhanh)</option>
+                                <option value="1.5">1.5x (Nhanh)</option>
+                                <option value="1.75">1.75x (Rất nhanh)</option>
+                                <option value="2">2.0x (Cực nhanh)</option>
+                            </select>
+                        </div>
+                        <div class="audio-setting-row">
+                            <label for="audioTimerSelect">Hẹn giờ tắt (Sleep timer)</label>
+                            <select id="audioTimerSelect" onchange="AudioReader.setSleepTimer(this.value)">
+                                <option value="0">Tắt</option>
+                                <option value="15">15 phút</option>
+                                <option value="30">30 phút</option>
+                                <option value="45">45 phút</option>
+                                <option value="60">60 phút</option>
+                                <option value="chapter">Hết chương này</option>
+                            </select>
+                        </div>
+                        <label class="audio-setting-toggle">
+                            <span>Tự động cuộn theo đoạn</span>
+                            <input type="checkbox" id="audioAutoScrollChk" onchange="AudioReader.setAutoScroll(this.checked)">
+                        </label>
+                        <label class="audio-setting-toggle">
+                            <span>Tự chuyển chương tiếp theo</span>
+                            <input type="checkbox" id="audioAutoNextChk" onchange="AudioReader.setAutoNext(this.checked)">
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     <script>
@@ -520,6 +807,8 @@
         }
 
         function showHome() {
+            AudioReader.stop(true);
+            AudioReader.closeBar();
             currentBook = null;
             chapters = [];
             document.getElementById('readerView').style.display = 'none';
@@ -623,7 +912,9 @@
             document.getElementById('chapterMeta').innerText = metaParts.join(' • ');
 
             const paras = String(chap.content || '').split('\n\n').filter(p => p.trim());
-            document.getElementById('chapterContent').innerHTML = paras.map(p => `<p>${escapeHtml(p)}</p>`).join('');
+            document.getElementById('chapterContent').innerHTML = paras
+                .map((p, pIdx) => `<p data-para-index="${pIdx}" onclick="AudioReader.onParagraphClick(${pIdx})">${escapeHtml(p)}</p>`)
+                .join('');
 
             window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -633,6 +924,8 @@
 
             document.getElementById('prevBtn').disabled = idx === 0;
             document.getElementById('nextBtn').disabled = idx === chapters.length - 1;
+
+            AudioReader.onChapterLoaded(chap, paras);
         }
 
         function prevChapter() {
@@ -668,6 +961,444 @@
             localStorage.setItem('novel_font_size', fontSize);
         }
 
+        /* ---------- Audio Reader (Web Speech TTS) ---------- */
+        const AudioReader = (() => {
+            const SETTINGS_KEY = 'novel_audio_settings';
+            const RATES = [0.75, 1, 1.25, 1.5, 1.75, 2];
+
+            const state = {
+                isBarOpen: false,
+                isPlaying: false,
+                paraIndex: 0,
+                paras: [],
+                chapterTitle: '',
+                voices: [],
+                sessionId: 0,
+                sleepMode: '0',
+                sleepEndTime: 0,
+                sleepInterval: null,
+                settings: {
+                    voiceURI: '',
+                    rate: 1,
+                    autoScroll: true,
+                    autoNext: true
+                }
+            };
+
+            function loadSettings() {
+                try {
+                    const raw = localStorage.getItem(SETTINGS_KEY);
+                    if (raw) {
+                        Object.assign(state.settings, JSON.parse(raw));
+                    }
+                } catch (_) {}
+                syncSettingsUI();
+            }
+
+            function saveSettings() {
+                localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+            }
+
+            function syncSettingsUI() {
+                const rateStr = String(state.settings.rate);
+                document.getElementById('audioRateBtn').innerText = state.settings.rate + 'x';
+                document.getElementById('audioRateSelect').value = rateStr;
+                document.getElementById('audioAutoScrollChk').checked = !!state.settings.autoScroll;
+                document.getElementById('audioAutoNextChk').checked = !!state.settings.autoNext;
+                if (state.settings.voiceURI) {
+                    document.getElementById('audioVoiceSelect').value = state.settings.voiceURI;
+                }
+            }
+
+            function populateVoices() {
+                if (!('speechSynthesis' in window)) return;
+                const allVoices = window.speechSynthesis.getVoices() || [];
+                if (!allVoices.length) return;
+
+                // Prioritize Vietnamese voices first, then others
+                const viVoices = allVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('vi'));
+                const otherVoices = allVoices.filter(v => !v.lang || !v.lang.toLowerCase().startsWith('vi'));
+                state.voices = [...viVoices, ...otherVoices];
+
+                const select = document.getElementById('audioVoiceSelect');
+                select.innerHTML = '';
+                state.voices.forEach(v => {
+                    const opt = document.createElement('option');
+                    opt.value = v.voiceURI;
+                    opt.textContent = `${v.name} (${v.lang})`;
+                    select.appendChild(opt);
+                });
+
+                const savedExists = state.voices.some(v => v.voiceURI === state.settings.voiceURI);
+                if (!savedExists) {
+                    state.settings.voiceURI = (viVoices[0] || state.voices[0]).voiceURI;
+                    saveSettings();
+                }
+                select.value = state.settings.voiceURI;
+            }
+
+            function getProgressKey(bookId) {
+                return 'novel_audio_progress_' + bookId;
+            }
+
+            function saveProgress() {
+                if (!currentBook || !chapters[currentChapterIndex]) return;
+                const chap = chapters[currentChapterIndex];
+                const payload = {
+                    chapterId: chap.id,
+                    chapterIndex: currentChapterIndex,
+                    paraIndex: state.paraIndex,
+                    timestamp: Date.now()
+                };
+                localStorage.setItem(getProgressKey(currentBook.id), JSON.stringify(payload));
+            }
+
+            function loadSavedProgress(bookId) {
+                try {
+                    const raw = localStorage.getItem(getProgressKey(bookId));
+                    return raw ? JSON.parse(raw) : null;
+                } catch (_) {
+                    return null;
+                }
+            }
+
+            function updateUI() {
+                const total = state.paras.length;
+                const current = total ? Math.min(state.paraIndex + 1, total) : 0;
+                document.getElementById('audioChapterLabel').innerText = state.chapterTitle || 'Sẵn sàng nghe';
+                document.getElementById('audioParaLabel').innerText = `Đoạn ${current} / ${total}`;
+                const pct = total ? Math.round((current / total) * 100) : 0;
+                document.getElementById('audioProgressFill').style.width = pct + '%';
+
+                const playBtn = document.getElementById('audioPlayPauseBtn');
+                playBtn.innerText = state.isPlaying ? '⏸ Tạm dừng' : '▶ Phát';
+
+                // Highlight paragraph
+                document.querySelectorAll('#chapterContent p').forEach(el => {
+                    const idx = parseInt(el.getAttribute('data-para-index'), 10);
+                    el.classList.toggle('reading-active', state.isBarOpen && idx === state.paraIndex);
+                });
+            }
+
+            function scrollToActivePara() {
+                if (!state.settings.autoScroll) return;
+                const el = document.querySelector(`#chapterContent p[data-para-index="${state.paraIndex}"]`);
+                if (el) {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+
+            function cancelSpeech() {
+                state.sessionId++;
+                if ('speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                }
+            }
+
+            function speakCurrentPara() {
+                if (!('speechSynthesis' in window)) {
+                    alert('Trình duyệt của bạn không hỗ trợ đọc văn bản (Web Speech API).');
+                    stop();
+                    return;
+                }
+                if (!state.paras.length || state.paraIndex >= state.paras.length) {
+                    handleChapterEnd();
+                    return;
+                }
+
+                cancelSpeech();
+                const currentSession = state.sessionId;
+                state.isPlaying = true;
+                updateUI();
+                scrollToActivePara();
+                saveProgress();
+
+                const text = state.paras[state.paraIndex];
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'vi-VN';
+                utter.rate = state.settings.rate;
+
+                const selectedVoice = state.voices.find(v => v.voiceURI === state.settings.voiceURI);
+                if (selectedVoice) utter.voice = selectedVoice;
+
+                utter.onend = () => {
+                    if (currentSession !== state.sessionId || !state.isPlaying) return;
+                    if (state.paraIndex < state.paras.length - 1) {
+                        state.paraIndex++;
+                        speakCurrentPara();
+                    } else {
+                        handleChapterEnd();
+                    }
+                };
+
+                utter.onerror = (e) => {
+                    if (currentSession !== state.sessionId) return;
+                    if (e.error === 'interrupted' || e.error === 'canceled') return;
+                    state.isPlaying = false;
+                    updateUI();
+                };
+
+                window.speechSynthesis.speak(utter);
+            }
+
+            function handleChapterEnd() {
+                if (state.sleepMode === 'chapter') {
+                    setSleepTimer('0');
+                    stop();
+                    return;
+                }
+                if (state.settings.autoNext && currentChapterIndex < chapters.length - 1) {
+                    nextChapter();
+                } else {
+                    state.isPlaying = false;
+                    state.paraIndex = 0;
+                    updateUI();
+                }
+            }
+
+            function openBar() {
+                if (!('speechSynthesis' in window)) {
+                    alert('Trình duyệt của bạn không hỗ trợ tính năng nghe truyện (Web Speech API).');
+                    return;
+                }
+                state.isBarOpen = true;
+                document.getElementById('audioPlayerBar').classList.add('visible');
+                document.getElementById('readerView').classList.add('has-audio-bar', 'audio-mode');
+                updateUI();
+            }
+
+            function closeBar() {
+                stop();
+                state.isBarOpen = false;
+                document.getElementById('audioPlayerBar').classList.remove('visible');
+                document.getElementById('audioSettingsPopover').classList.remove('open');
+                document.getElementById('readerView').classList.remove('has-audio-bar', 'audio-mode');
+                updateUI();
+            }
+
+            function toggleBar() {
+                if (state.isBarOpen) closeBar();
+                else openBar();
+            }
+
+            function togglePlay() {
+                if (!state.isBarOpen) openBar();
+                if (!state.paras.length) return;
+                if (state.isPlaying) {
+                    pause();
+                } else {
+                    dismissResumeBanner();
+                    speakCurrentPara();
+                }
+            }
+
+            function pause() {
+                state.isPlaying = false;
+                cancelSpeech();
+                updateUI();
+            }
+
+            function stop(silent = false) {
+                state.isPlaying = false;
+                state.paraIndex = 0;
+                cancelSpeech();
+                if (!silent) updateUI();
+            }
+
+            function prevPara() {
+                if (!state.paras.length) return;
+                state.paraIndex = Math.max(0, state.paraIndex - 1);
+                if (state.isPlaying) speakCurrentPara();
+                else {
+                    updateUI();
+                    scrollToActivePara();
+                }
+            }
+
+            function nextPara() {
+                if (!state.paras.length) return;
+                if (state.paraIndex < state.paras.length - 1) {
+                    state.paraIndex++;
+                    if (state.isPlaying) speakCurrentPara();
+                    else {
+                        updateUI();
+                        scrollToActivePara();
+                    }
+                }
+            }
+
+            function onParagraphClick(idx) {
+                if (!state.isBarOpen) return;
+                state.paraIndex = idx;
+                dismissResumeBanner();
+                speakCurrentPara();
+            }
+
+            function onChapterLoaded(chap, paras) {
+                const wasPlaying = state.isPlaying;
+                cancelSpeech();
+                state.chapterTitle = chap.title || '';
+                state.paras = paras || [];
+                state.paraIndex = 0;
+
+                dismissResumeBanner();
+                if (wasPlaying && state.paras.length) {
+                    speakCurrentPara();
+                    return;
+                }
+
+                state.isPlaying = false;
+                if (currentBook && state.paras.length) {
+                    const saved = loadSavedProgress(currentBook.id);
+                    if (saved && saved.chapterId === chap.id && saved.paraIndex > 0 && saved.paraIndex < state.paras.length) {
+                        document.getElementById('audioResumeText').innerText =
+                            `Bạn đang nghe dở ở đoạn ${saved.paraIndex + 1} / ${state.paras.length}.`;
+                        document.getElementById('audioResumeBanner').classList.add('visible');
+                    }
+                }
+                updateUI();
+            }
+
+            function resumeSaved() {
+                if (!currentBook) return;
+                const saved = loadSavedProgress(currentBook.id);
+                if (!saved) return;
+                openBar();
+                state.paraIndex = Math.min(saved.paraIndex || 0, Math.max(0, state.paras.length - 1));
+                dismissResumeBanner();
+                speakCurrentPara();
+            }
+
+            function dismissResumeBanner() {
+                document.getElementById('audioResumeBanner').classList.remove('visible');
+            }
+
+            function setVoice(voiceURI) {
+                state.settings.voiceURI = voiceURI;
+                saveSettings();
+                if (state.isPlaying) speakCurrentPara();
+            }
+
+            function setRate(rate) {
+                state.settings.rate = rate;
+                saveSettings();
+                syncSettingsUI();
+                if (state.isPlaying) speakCurrentPara();
+            }
+
+            function cycleRate() {
+                const idx = RATES.indexOf(state.settings.rate);
+                const next = RATES[(idx + 1) % RATES.length];
+                setRate(next);
+            }
+
+            function setAutoScroll(val) {
+                state.settings.autoScroll = !!val;
+                saveSettings();
+            }
+
+            function setAutoNext(val) {
+                state.settings.autoNext = !!val;
+                saveSettings();
+            }
+
+            function setSleepTimer(mode) {
+                if (state.sleepInterval) {
+                    clearInterval(state.sleepInterval);
+                    state.sleepInterval = null;
+                }
+                state.sleepMode = mode;
+                document.getElementById('audioTimerSelect').value = mode;
+                const label = document.getElementById('audioTimerLabel');
+
+                if (mode === '0') {
+                    label.style.display = 'none';
+                    return;
+                }
+
+                if (mode === 'chapter') {
+                    label.style.display = 'inline';
+                    label.innerText = '• Tắt cuối chương';
+                    return;
+                }
+
+                const mins = parseInt(mode, 10);
+                state.sleepEndTime = Date.now() + mins * 60 * 1000;
+                const updateTimerText = () => {
+                    const leftMs = state.sleepEndTime - Date.now();
+                    if (leftMs <= 0) {
+                        setSleepTimer('0');
+                        pause();
+                        return;
+                    }
+                    const totalSec = Math.ceil(leftMs / 1000);
+                    const m = Math.floor(totalSec / 60);
+                    const s = String(totalSec % 60).padStart(2, '0');
+                    label.style.display = 'inline';
+                    label.innerText = `• Hẹn tắt ${m}:${s}`;
+                };
+                updateTimerText();
+                state.sleepInterval = setInterval(updateTimerText, 1000);
+            }
+
+            function toggleSettings() {
+                document.getElementById('audioSettingsPopover').classList.toggle('open');
+            }
+
+            function init() {
+                loadSettings();
+                if ('speechSynthesis' in window) {
+                    populateVoices();
+                    window.speechSynthesis.onvoiceschanged = populateVoices;
+                }
+
+                window.addEventListener('beforeunload', () => cancelSpeech());
+
+                document.addEventListener('click', (e) => {
+                    const pop = document.getElementById('audioSettingsPopover');
+                    const extras = document.querySelector('.audio-extras');
+                    if (pop && pop.classList.contains('open') && extras && !extras.contains(e.target)) {
+                        pop.classList.remove('open');
+                    }
+                });
+
+                document.addEventListener('keydown', (e) => {
+                    if (!state.isBarOpen) return;
+                    const tag = (e.target.tagName || '').toLowerCase();
+                    if (tag === 'input' || tag === 'select' || tag === 'textarea') return;
+                    if (e.code === 'Space') {
+                        e.preventDefault();
+                        togglePlay();
+                    } else if (e.key === '[') {
+                        prevPara();
+                    } else if (e.key === ']') {
+                        nextPara();
+                    }
+                });
+            }
+
+            return {
+                init,
+                toggleBar,
+                closeBar,
+                togglePlay,
+                stop,
+                prevPara,
+                nextPara,
+                onParagraphClick,
+                onChapterLoaded,
+                resumeSaved,
+                dismissResumeBanner,
+                setVoice,
+                setRate,
+                cycleRate,
+                setAutoScroll,
+                setAutoNext,
+                setSleepTimer,
+                toggleSettings
+            };
+        })();
+
         /* ---------- Init ---------- */
         (async function init() {
             const savedTheme = localStorage.getItem('novel_theme');
@@ -675,6 +1406,7 @@
             const savedFontSize = localStorage.getItem('novel_font_size');
             if (savedFontSize) changeFontSize(parseInt(savedFontSize) - fontSize);
 
+            AudioReader.init();
             await loadBooks();
             await handleRoute();
             window.addEventListener('hashchange', handleRoute);

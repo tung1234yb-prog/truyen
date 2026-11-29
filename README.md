@@ -52,6 +52,13 @@ Mảng chương, mỗi chương:
 - `#/book/cao-vo` — mở truyện, chương đầu
 - `#/book/cao-vo/chuong-563` — mở đúng chương (link chia sẻ được)
 
+## Tính năng Nghe truyện Audio (TTS)
+
+- Nhấn nút **🎧 Nghe** trên thanh công cụ khi đọc chương để mở thanh trình phát cố định ở đáy màn hình.
+- Sử dụng **Web Speech API** của trình duyệt (ưu tiên giọng Tiếng Việt `vi-VN`), không cần backend.
+- Hỗ trợ: tô sáng đoạn đang đọc & tự động cuộn trang, chạm vào đoạn bất kỳ để nghe từ đoạn đó, tự động chuyển chương tiếp theo, chỉnh tốc độ (`0.75x` – `2.0x`), chọn giọng đọc, hẹn giờ tắt (Sleep timer) và lưu tiến độ nghe theo từng truyện.
+- Phím tắt khi đang mở trình phát: `Space` (Phát/Tạm dừng), `[` / `]` (Đoạn trước / Đoạn sau).
+
 ## Thêm truyện mới
 
 1. Tạo thư mục `books/<id>/`, thêm `chapters.json`.
