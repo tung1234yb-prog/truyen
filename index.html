@@ -708,6 +708,15 @@
                             </select>
                         </div>
                         <div class="audio-setting-row">
+                            <label for="audioPitchSelect">Độ trầm / êm giọng</label>
+                            <select id="audioPitchSelect" onchange="AudioReader.setPitch(parseFloat(this.value))">
+                                <option value="0.85">0.85 (Trầm ấm)</option>
+                                <option value="0.95">0.95 (Êm dịu - Khuyên dùng)</option>
+                                <option value="1">1.0 (Mặc định)</option>
+                                <option value="1.1">1.1 (Sáng / Cao)</option>
+                            </select>
+                        </div>
+                        <div class="audio-setting-row">
                             <label for="audioTimerSelect">Hẹn giờ tắt (Sleep timer)</label>
                             <select id="audioTimerSelect" onchange="AudioReader.setSleepTimer(this.value)">
                                 <option value="0">Tắt</option>
@@ -975,6 +984,7 @@
                 chapterTitle: '',
                 voices: [],
                 sessionId: 0,
+                queuedUpTo: -1,
                 sleepMode: '0',
                 sleepEndTime: 0,
                 sleepInterval: null,
@@ -982,6 +992,7 @@
                     voiceURI: '',
                     userSelectedVoice: false,
                     rate: 1,
+                    pitch: 0.95,
                     autoScroll: true,
                     autoNext: true
                 }
@@ -1005,6 +1016,8 @@
                 const rateStr = String(state.settings.rate);
                 document.getElementById('audioRateBtn').innerText = state.settings.rate + 'x';
                 document.getElementById('audioRateSelect').value = rateStr;
+                const pitchEl = document.getElementById('audioPitchSelect');
+                if (pitchEl) pitchEl.value = String(state.settings.pitch || 0.95);
                 document.getElementById('audioAutoScrollChk').checked = !!state.settings.autoScroll;
                 document.getElementById('audioAutoNextChk').checked = !!state.settings.autoNext;
                 if (state.settings.voiceURI) {
@@ -1045,7 +1058,7 @@
                 if (hintEl) {
                     if (viVoices.length === 0) {
                         hintEl.style.display = 'block';
-                        hintEl.innerHTML = '⚠️ Trình duyệt/Windows chưa có giọng Tiếng Việt nên đang đọc bằng giọng mặc định nước ngoài. Hãy mở web bằng <b>Microsoft Edge</b> (có sẵn giọng <i>HoaiMy / NamMinh Online</i>) hoặc cài gói giọng Tiếng Việt trong Windows Settings.';
+                        hintEl.innerHTML = '⚠️ Thiết bị chưa có giọng Tiếng Việt nên đang dùng giọng mặc định. Trên <b>Android</b>: vào <i>Cài đặt → Chuyển văn bản thành giọng nói → Speech Services by Google → Cài đặt dữ liệu giọng nói (Tiếng Việt)</i>. Trên <b>Windows</b>: mở bằng <b>Microsoft Edge</b> để có giọng <i>HoaiMy / NamMinh</i>.';
                     } else {
                         hintEl.style.display = 'none';
                         hintEl.textContent = '';
@@ -1117,9 +1130,67 @@
 
             function cancelSpeech() {
                 state.sessionId++;
+                state.queuedUpTo = -1;
                 if ('speechSynthesis' in window) {
                     window.speechSynthesis.cancel();
                 }
+            }
+
+            function cleanTextForTTS(text) {
+                return String(text || '')
+                    .replace(/\.{3,}|…+/g, ', ')
+                    .replace(/[“”"「」『』]/g, '')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+            }
+
+            function enqueueUtterance(idx, currentSession) {
+                if (currentSession !== state.sessionId || !state.isPlaying) return;
+                if (idx >= state.paras.length || idx <= state.queuedUpTo) return;
+                state.queuedUpTo = idx;
+
+                const text = cleanTextForTTS(state.paras[idx]);
+                if (!text) {
+                    if (idx < state.paras.length - 1) {
+                        enqueueUtterance(idx + 1, currentSession);
+                    } else {
+                        handleChapterEnd();
+                    }
+                    return;
+                }
+
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.lang = 'vi-VN';
+                utter.rate = state.settings.rate;
+                utter.pitch = state.settings.pitch || 0.95;
+
+                const selectedVoice = state.voices.find(v => v.voiceURI === state.settings.voiceURI);
+                if (selectedVoice) utter.voice = selectedVoice;
+
+                utter.onstart = () => {
+                    if (currentSession !== state.sessionId || !state.isPlaying) return;
+                    state.paraIndex = idx;
+                    updateUI();
+                    scrollToActivePara();
+                    saveProgress();
+                    enqueueUtterance(idx + 1, currentSession);
+                };
+
+                utter.onend = () => {
+                    if (currentSession !== state.sessionId || !state.isPlaying) return;
+                    if (idx >= state.paras.length - 1) {
+                        handleChapterEnd();
+                    }
+                };
+
+                utter.onerror = (e) => {
+                    if (currentSession !== state.sessionId) return;
+                    if (e.error === 'interrupted' || e.error === 'canceled') return;
+                    state.isPlaying = false;
+                    updateUI();
+                };
+
+                window.speechSynthesis.speak(utter);
             }
 
             function speakCurrentPara() {
@@ -1140,32 +1211,9 @@
                 scrollToActivePara();
                 saveProgress();
 
-                const text = state.paras[state.paraIndex];
-                const utter = new SpeechSynthesisUtterance(text);
-                utter.lang = 'vi-VN';
-                utter.rate = state.settings.rate;
-
-                const selectedVoice = state.voices.find(v => v.voiceURI === state.settings.voiceURI);
-                if (selectedVoice) utter.voice = selectedVoice;
-
-                utter.onend = () => {
-                    if (currentSession !== state.sessionId || !state.isPlaying) return;
-                    if (state.paraIndex < state.paras.length - 1) {
-                        state.paraIndex++;
-                        speakCurrentPara();
-                    } else {
-                        handleChapterEnd();
-                    }
-                };
-
-                utter.onerror = (e) => {
-                    if (currentSession !== state.sessionId) return;
-                    if (e.error === 'interrupted' || e.error === 'canceled') return;
-                    state.isPlaying = false;
-                    updateUI();
-                };
-
-                window.speechSynthesis.speak(utter);
+                // Queue current paragraph and pre-queue next paragraph to eliminate gaps
+                enqueueUtterance(state.paraIndex, currentSession);
+                enqueueUtterance(state.paraIndex + 1, currentSession);
             }
 
             function handleChapterEnd() {
@@ -1314,6 +1362,13 @@
                 if (state.isPlaying) speakCurrentPara();
             }
 
+            function setPitch(pitch) {
+                state.settings.pitch = pitch;
+                saveSettings();
+                syncSettingsUI();
+                if (state.isPlaying) speakCurrentPara();
+            }
+
             function cycleRate() {
                 const idx = RATES.indexOf(state.settings.rate);
                 const next = RATES[(idx + 1) % RATES.length];
@@ -1419,6 +1474,7 @@
                 dismissResumeBanner,
                 setVoice,
                 setRate,
+                setPitch,
                 cycleRate,
                 setAutoScroll,
                 setAutoNext,
