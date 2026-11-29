@@ -694,6 +694,7 @@
                         <div class="audio-setting-row">
                             <label for="audioVoiceSelect">Giọng đọc (ưu tiên Tiếng Việt)</label>
                             <select id="audioVoiceSelect" onchange="AudioReader.setVoice(this.value)"></select>
+                            <div id="audioVoiceHint" style="display:none; margin-top:6px; font-size:0.78rem; color:#f59e0b; line-height:1.4;"></div>
                         </div>
                         <div class="audio-setting-row">
                             <label for="audioRateSelect">Tốc độ đọc</label>
@@ -979,6 +980,7 @@
                 sleepInterval: null,
                 settings: {
                     voiceURI: '',
+                    userSelectedVoice: false,
                     rate: 1,
                     autoScroll: true,
                     autoNext: true
@@ -1015,8 +1017,18 @@
                 const allVoices = window.speechSynthesis.getVoices() || [];
                 if (!allVoices.length) return;
 
-                // Prioritize Vietnamese voices first, then others
-                const viVoices = allVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('vi'));
+                // Prioritize Vietnamese voices first (Natural / Online / HoaiMy / NamMinh / Google first)
+                const scoreVi = (v) => {
+                    const n = (v.name || '').toLowerCase();
+                    let s = 0;
+                    if (n.includes('natural') || n.includes('online')) s += 4;
+                    if (n.includes('hoaimy') || n.includes('namminh')) s += 3;
+                    if (n.includes('google')) s += 2;
+                    return s;
+                };
+                const viVoices = allVoices
+                    .filter(v => v.lang && v.lang.toLowerCase().startsWith('vi'))
+                    .sort((a, b) => scoreVi(b) - scoreVi(a));
                 const otherVoices = allVoices.filter(v => !v.lang || !v.lang.toLowerCase().startsWith('vi'));
                 state.voices = [...viVoices, ...otherVoices];
 
@@ -1029,10 +1041,25 @@
                     select.appendChild(opt);
                 });
 
+                const hintEl = document.getElementById('audioVoiceHint');
+                if (hintEl) {
+                    if (viVoices.length === 0) {
+                        hintEl.style.display = 'block';
+                        hintEl.innerHTML = '⚠️ Trình duyệt/Windows chưa có giọng Tiếng Việt nên đang đọc bằng giọng mặc định nước ngoài. Hãy mở web bằng <b>Microsoft Edge</b> (có sẵn giọng <i>HoaiMy / NamMinh Online</i>) hoặc cài gói giọng Tiếng Việt trong Windows Settings.';
+                    } else {
+                        hintEl.style.display = 'none';
+                        hintEl.textContent = '';
+                    }
+                }
+
                 const savedExists = state.voices.some(v => v.voiceURI === state.settings.voiceURI);
-                if (!savedExists) {
-                    state.settings.voiceURI = (viVoices[0] || state.voices[0]).voiceURI;
+                const savedIsVi = viVoices.some(v => v.voiceURI === state.settings.voiceURI);
+
+                if (viVoices.length > 0 && (!savedExists || (!savedIsVi && !state.settings.userSelectedVoice))) {
+                    state.settings.voiceURI = viVoices[0].voiceURI;
                     saveSettings();
+                } else if (!savedExists) {
+                    state.settings.voiceURI = state.voices[0].voiceURI;
                 }
                 select.value = state.settings.voiceURI;
             }
@@ -1275,6 +1302,7 @@
 
             function setVoice(voiceURI) {
                 state.settings.voiceURI = voiceURI;
+                state.settings.userSelectedVoice = true;
                 saveSettings();
                 if (state.isPlaying) speakCurrentPara();
             }
