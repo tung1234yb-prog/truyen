@@ -1156,16 +1156,19 @@
 
             function enqueueUtterance(idx, currentSession) {
                 if (currentSession !== state.sessionId || !state.isPlaying) return;
-                if (idx >= state.paras.length || idx <= state.queuedUpTo) return;
-                state.queuedUpTo = idx;
+                if (idx >= state.paras.length) {
+                    handleChapterEnd();
+                    return;
+                }
+
+                state.paraIndex = idx;
+                updateUI();
+                scrollToActivePara();
+                saveProgress();
 
                 const text = cleanTextForTTS(state.paras[idx]);
                 if (!text) {
-                    if (idx < state.paras.length - 1) {
-                        enqueueUtterance(idx + 1, currentSession);
-                    } else {
-                        handleChapterEnd();
-                    }
+                    enqueueUtterance(idx + 1, currentSession);
                     return;
                 }
 
@@ -1177,18 +1180,11 @@
                 const selectedVoice = state.voices.find(v => v.voiceURI === state.settings.voiceURI);
                 if (selectedVoice) utter.voice = selectedVoice;
 
-                utter.onstart = () => {
-                    if (currentSession !== state.sessionId || !state.isPlaying) return;
-                    state.paraIndex = idx;
-                    updateUI();
-                    scrollToActivePara();
-                    saveProgress();
-                    enqueueUtterance(idx + 1, currentSession);
-                };
-
                 utter.onend = () => {
                     if (currentSession !== state.sessionId || !state.isPlaying) return;
-                    if (idx >= state.paras.length - 1) {
+                    if (idx < state.paras.length - 1) {
+                        enqueueUtterance(idx + 1, currentSession);
+                    } else {
                         handleChapterEnd();
                     }
                 };
@@ -1200,6 +1196,9 @@
                     updateUI();
                 };
 
+                try {
+                    if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+                } catch (_) {}
                 window.speechSynthesis.speak(utter);
             }
 
@@ -1221,9 +1220,11 @@
                 scrollToActivePara();
                 saveProgress();
 
-                // Queue current paragraph and pre-queue next paragraph to eliminate gaps
-                enqueueUtterance(state.paraIndex, currentSession);
-                enqueueUtterance(state.paraIndex + 1, currentSession);
+                // Small delay after cancel() prevents Android Chrome from dropping the new utterance
+                setTimeout(() => {
+                    if (currentSession !== state.sessionId || !state.isPlaying) return;
+                    enqueueUtterance(state.paraIndex, currentSession);
+                }, 40);
             }
 
             function handleChapterEnd() {
