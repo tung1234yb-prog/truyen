@@ -737,6 +737,10 @@
                             </select>
                         </div>
                         <label class="audio-setting-toggle">
+                            <span>Đọc liền mạch (giảm ngắt câu)</span>
+                            <input type="checkbox" id="audioSeamlessChk" onchange="AudioReader.setSeamless(this.checked)" checked>
+                        </label>
+                        <label class="audio-setting-toggle">
                             <span>Tự động cuộn theo đoạn</span>
                             <input type="checkbox" id="audioAutoScrollChk" onchange="AudioReader.setAutoScroll(this.checked)">
                         </label>
@@ -1003,6 +1007,7 @@
                     userSelectedVoice: false,
                     rate: 1,
                     pitch: 0.95,
+                    seamless: true,
                     autoScroll: true,
                     autoNext: true
                 }
@@ -1028,6 +1033,8 @@
                 document.getElementById('audioRateSelect').value = rateStr;
                 const pitchEl = document.getElementById('audioPitchSelect');
                 if (pitchEl) pitchEl.value = String(state.settings.pitch || 0.95);
+                const seamlessEl = document.getElementById('audioSeamlessChk');
+                if (seamlessEl) seamlessEl.checked = state.settings.seamless !== false;
                 document.getElementById('audioAutoScrollChk').checked = !!state.settings.autoScroll;
                 document.getElementById('audioAutoNextChk').checked = !!state.settings.autoNext;
                 if (state.settings.voiceURI) {
@@ -1146,12 +1153,52 @@
                 }
             }
 
-            function cleanTextForTTS(text) {
-                return String(text || '')
+            function cleanTextForTTS(text, seamless) {
+                let s = String(text || '')
                     .replace(/\.{3,}|…+/g, ', ')
                     .replace(/[“”"「」『』]/g, '')
                     .replace(/\s+/g, ' ')
                     .trim();
+                if (seamless && s.length > 0) {
+                    // Convert short trailing period to comma so TTS flows smoothly into next line
+                    s = s.replace(/\.$/, ',');
+                }
+                return s;
+            }
+
+            function buildSpeechChunk(startIdx) {
+                const seamless = state.settings.seamless !== false;
+                if (!seamless) {
+                    const t = cleanTextForTTS(state.paras[startIdx], false);
+                    return {
+                        text: t,
+                        segments: [{ paraIndex: startIdx, startChar: 0, endChar: t.length }],
+                        nextIdx: startIdx + 1
+                    };
+                }
+
+                const MAX_CHARS = 520;
+                const segments = [];
+                let fullText = '';
+                let idx = startIdx;
+
+                while (idx < state.paras.length) {
+                    const t = cleanTextForTTS(state.paras[idx], true);
+                    if (!t) {
+                        idx++;
+                        continue;
+                    }
+                    if (segments.length > 0 && (fullText.length + t.length + 1) > MAX_CHARS) {
+                        break;
+                    }
+                    const startChar = fullText.length;
+                    fullText += (fullText ? ' ' : '') + t;
+                    segments.push({ paraIndex: idx, startChar, endChar: fullText.length });
+                    idx++;
+                    if (fullText.length >= MAX_CHARS) break;
+                }
+
+                return { text: fullText, segments, nextIdx: idx };
             }
 
             function enqueueUtterance(idx, currentSession) {
@@ -1161,18 +1208,22 @@
                     return;
                 }
 
-                state.paraIndex = idx;
+                const chunk = buildSpeechChunk(idx);
+                if (!chunk.text) {
+                    if (chunk.nextIdx < state.paras.length) {
+                        enqueueUtterance(chunk.nextIdx, currentSession);
+                    } else {
+                        handleChapterEnd();
+                    }
+                    return;
+                }
+
+                state.paraIndex = chunk.segments[0].paraIndex;
                 updateUI();
                 scrollToActivePara();
                 saveProgress();
 
-                const text = cleanTextForTTS(state.paras[idx]);
-                if (!text) {
-                    enqueueUtterance(idx + 1, currentSession);
-                    return;
-                }
-
-                const utter = new SpeechSynthesisUtterance(text);
+                const utter = new SpeechSynthesisUtterance(chunk.text);
                 utter.lang = 'vi-VN';
                 utter.rate = state.settings.rate;
                 utter.pitch = state.settings.pitch || 0.95;
@@ -1180,10 +1231,24 @@
                 const selectedVoice = state.voices.find(v => v.voiceURI === state.settings.voiceURI);
                 if (selectedVoice) utter.voice = selectedVoice;
 
+                if (chunk.segments.length > 1) {
+                    utter.onboundary = (e) => {
+                        if (currentSession !== state.sessionId || !state.isPlaying) return;
+                        if (typeof e.charIndex !== 'number') return;
+                        const seg = chunk.segments.find(s => e.charIndex >= s.startChar && e.charIndex <= s.endChar);
+                        if (seg && seg.paraIndex !== state.paraIndex) {
+                            state.paraIndex = seg.paraIndex;
+                            updateUI();
+                            scrollToActivePara();
+                            saveProgress();
+                        }
+                    };
+                }
+
                 utter.onend = () => {
                     if (currentSession !== state.sessionId || !state.isPlaying) return;
-                    if (idx < state.paras.length - 1) {
-                        enqueueUtterance(idx + 1, currentSession);
+                    if (chunk.nextIdx < state.paras.length) {
+                        enqueueUtterance(chunk.nextIdx, currentSession);
                     } else {
                         handleChapterEnd();
                     }
@@ -1393,6 +1458,12 @@
                 setRate(next);
             }
 
+            function setSeamless(val) {
+                state.settings.seamless = !!val;
+                saveSettings();
+                if (state.isPlaying) speakCurrentPara();
+            }
+
             function setAutoScroll(val) {
                 state.settings.autoScroll = !!val;
                 saveSettings();
@@ -1534,6 +1605,7 @@
                 setVoice,
                 setRate,
                 setPitch,
+                setSeamless,
                 cycleRate,
                 setAutoScroll,
                 setAutoNext,
