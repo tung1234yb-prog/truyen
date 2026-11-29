@@ -687,6 +687,7 @@
 
                 <div class="audio-extras">
                     <button id="audioRateBtn" onclick="AudioReader.cycleRate()" title="Đổi tốc độ đọc">1.0x</button>
+                    <button id="audioTimerBtn" onclick="AudioReader.cycleSleepTimer()" title="Hẹn giờ tắt nhanh">⏱</button>
                     <button onclick="AudioReader.toggleSettings()" title="Cài đặt âm thanh">⚙️</button>
                     <button onclick="AudioReader.closeBar()" title="Ẩn trình phát">✕</button>
 
@@ -720,11 +721,19 @@
                             <label for="audioTimerSelect">Hẹn giờ tắt (Sleep timer)</label>
                             <select id="audioTimerSelect" onchange="AudioReader.setSleepTimer(this.value)">
                                 <option value="0">Tắt</option>
+                                <option value="5">5 phút</option>
+                                <option value="10">10 phút</option>
                                 <option value="15">15 phút</option>
                                 <option value="30">30 phút</option>
                                 <option value="45">45 phút</option>
-                                <option value="60">60 phút</option>
-                                <option value="chapter">Hết chương này</option>
+                                <option value="60">60 phút (1 giờ)</option>
+                                <option value="90">90 phút (1.5 giờ)</option>
+                                <option value="120">120 phút (2 giờ)</option>
+                                <option value="chapter-1">Hết chương này (1 chương)</option>
+                                <option value="chapter-2">Hết 2 chương</option>
+                                <option value="chapter-3">Hết 3 chương</option>
+                                <option value="chapter-5">Hết 5 chương</option>
+                                <option value="custom">Tùy chỉnh số phút...</option>
                             </select>
                         </div>
                         <label class="audio-setting-toggle">
@@ -986,6 +995,7 @@
                 sessionId: 0,
                 queuedUpTo: -1,
                 sleepMode: '0',
+                sleepChaptersLeft: 0,
                 sleepEndTime: 0,
                 sleepInterval: null,
                 settings: {
@@ -1479,6 +1489,7 @@
                 setAutoScroll,
                 setAutoNext,
                 setSleepTimer,
+                cycleSleepTimer,
                 toggleSettings
             };
         })();
