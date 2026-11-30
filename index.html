@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="no-referrer">
     <title>Thư Viện Truyện Dịch</title>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Merriweather:ital,wght@0,300;0,400;0,700;1,300&display=swap" rel="stylesheet">
     <style>
@@ -693,6 +694,16 @@
 
                     <div class="audio-settings-popover" id="audioSettingsPopover">
                         <div class="audio-setting-row">
+                            <label for="audioEngineSelect">Chế độ phát (Engine)</label>
+                            <select id="audioEngineSelect" onchange="AudioReader.setEngine(this.value)">
+                                <option value="online">🌐 Luồng MP3 Online (Tắt màn hình &amp; Không rè)</option>
+                                <option value="system">📱 Giọng máy / Offline (Web Speech)</option>
+                            </select>
+                            <div id="audioEngineHint" style="margin-top:6px; font-size:0.78rem; color:#10b981; line-height:1.4;">
+                                ✨ Hỗ trợ nghe khi tắt màn hình điện thoại &amp; điều khiển trên màn hình khóa.
+                            </div>
+                        </div>
+                        <div class="audio-setting-row" id="audioVoiceRow">
                             <label for="audioVoiceSelect">Giọng đọc (ưu tiên Tiếng Việt)</label>
                             <select id="audioVoiceSelect" onchange="AudioReader.setVoice(this.value)"></select>
                             <div id="audioVoiceHint" style="display:none; margin-top:6px; font-size:0.78rem; color:#f59e0b; line-height:1.4;"></div>
@@ -708,13 +719,22 @@
                                 <option value="2">2.0x (Cực nhanh)</option>
                             </select>
                         </div>
-                        <div class="audio-setting-row">
+                        <div class="audio-setting-row" id="audioPitchRow">
                             <label for="audioPitchSelect">Độ trầm / êm giọng</label>
                             <select id="audioPitchSelect" onchange="AudioReader.setPitch(parseFloat(this.value))">
+                                <option value="1">1.0 (Chuẩn gốc - Không rè trên điện thoại)</option>
+                                <option value="0.95">0.95 (Hơi trầm)</option>
                                 <option value="0.85">0.85 (Trầm ấm)</option>
-                                <option value="0.95">0.95 (Êm dịu - Khuyên dùng)</option>
-                                <option value="1">1.0 (Mặc định)</option>
+                                <option value="1.05">1.05 (Hơi sáng)</option>
                                 <option value="1.1">1.1 (Sáng / Cao)</option>
+                            </select>
+                        </div>
+                        <div class="audio-setting-row">
+                            <label for="audioVolumeSelect">Âm lượng (giảm rè loa điện thoại)</label>
+                            <select id="audioVolumeSelect" onchange="AudioReader.setVolume(parseFloat(this.value))">
+                                <option value="0.7">70% (Êm nhẹ)</option>
+                                <option value="0.85">85% (Chuẩn - Chống rè loa)</option>
+                                <option value="1">100% (Tối đa)</option>
                             </select>
                         </div>
                         <div class="audio-setting-row">
@@ -737,8 +757,8 @@
                             </select>
                         </div>
                         <label class="audio-setting-toggle">
-                            <span>Đọc liền mạch (giảm ngắt câu)</span>
-                            <input type="checkbox" id="audioSeamlessChk" onchange="AudioReader.setSeamless(this.checked)" checked>
+                            <span>Gộp đoạn ngắn (đọc liền mạch)</span>
+                            <input type="checkbox" id="audioSeamlessChk" onchange="AudioReader.setSeamless(this.checked)">
                         </label>
                         <label class="audio-setting-toggle">
                             <span>Tự động cuộn theo đoạn</span>
@@ -989,6 +1009,14 @@
             const SETTINGS_KEY = 'novel_audio_settings';
             const RATES = [0.75, 1, 1.25, 1.5, 1.75, 2];
 
+            const mainAudio = new Audio();
+            mainAudio.preload = 'auto';
+            const preloadAudio = new Audio();
+            preloadAudio.preload = 'auto';
+            let keepAliveCtx = null;
+            let keepAliveGain = null;
+            let mediaSessionReady = false;
+
             const state = {
                 isBarOpen: false,
                 isPlaying: false,
@@ -1003,11 +1031,14 @@
                 sleepEndTime: 0,
                 sleepInterval: null,
                 settings: {
+                    settingsVersion: 3,
+                    engine: 'online',
                     voiceURI: '',
                     userSelectedVoice: false,
                     rate: 1,
-                    pitch: 0.95,
-                    seamless: true,
+                    pitch: 1,
+                    volume: 0.85,
+                    seamless: false,
                     autoScroll: true,
                     autoNext: true
                 }
@@ -1017,7 +1048,19 @@
                 try {
                     const raw = localStorage.getItem(SETTINGS_KEY);
                     if (raw) {
-                        Object.assign(state.settings, JSON.parse(raw));
+                        const parsed = JSON.parse(raw);
+                        if (!parsed.settingsVersion || parsed.settingsVersion < 3) {
+                            parsed.engine = 'online';
+                            parsed.pitch = 1;
+                            parsed.volume = 0.85;
+                            parsed.seamless = false;
+                            parsed.userSelectedVoice = false;
+                            parsed.settingsVersion = 3;
+                            Object.assign(state.settings, parsed);
+                            saveSettings();
+                        } else {
+                            Object.assign(state.settings, parsed);
+                        }
                     }
                 } catch (_) {}
                 syncSettingsUI();
@@ -1028,13 +1071,30 @@
             }
 
             function syncSettingsUI() {
+                const engine = state.settings.engine || 'online';
+                const engineEl = document.getElementById('audioEngineSelect');
+                if (engineEl) engineEl.value = engine;
+                const isOnline = engine === 'online';
+                const voiceRow = document.getElementById('audioVoiceRow');
+                if (voiceRow) voiceRow.style.display = isOnline ? 'none' : '';
+                const pitchRow = document.getElementById('audioPitchRow');
+                if (pitchRow) pitchRow.style.display = isOnline ? 'none' : '';
+                const engineHint = document.getElementById('audioEngineHint');
+                if (engineHint) {
+                    engineHint.innerText = isOnline
+                        ? '✨ Hỗ trợ nghe khi tắt màn hình điện thoại & điều khiển trên màn hình khóa.'
+                        : '📱 Dùng giọng đọc có sẵn trên máy (có thể bị tạm dừng khi tắt màn hình).';
+                }
+
                 const rateStr = String(state.settings.rate);
                 document.getElementById('audioRateBtn').innerText = state.settings.rate + 'x';
                 document.getElementById('audioRateSelect').value = rateStr;
                 const pitchEl = document.getElementById('audioPitchSelect');
-                if (pitchEl) pitchEl.value = String(state.settings.pitch || 0.95);
+                if (pitchEl) pitchEl.value = String(state.settings.pitch || 1);
+                const volumeEl = document.getElementById('audioVolumeSelect');
+                if (volumeEl) volumeEl.value = String(state.settings.volume ?? 0.85);
                 const seamlessEl = document.getElementById('audioSeamlessChk');
-                if (seamlessEl) seamlessEl.checked = state.settings.seamless !== false;
+                if (seamlessEl) seamlessEl.checked = !!state.settings.seamless;
                 document.getElementById('audioAutoScrollChk').checked = !!state.settings.autoScroll;
                 document.getElementById('audioAutoNextChk').checked = !!state.settings.autoNext;
                 if (state.settings.voiceURI) {
@@ -1047,13 +1107,17 @@
                 const allVoices = window.speechSynthesis.getVoices() || [];
                 if (!allVoices.length) return;
 
-                // Prioritize Vietnamese voices first (Natural / Online / HoaiMy / NamMinh / Google first)
+                // Prioritize Vietnamese voices first (Online / Network / Natural / HoaiMy / NamMinh / Google first)
                 const scoreVi = (v) => {
                     const n = (v.name || '').toLowerCase();
+                    const u = (v.voiceURI || '').toLowerCase();
+                    const combined = n + ' ' + u;
                     let s = 0;
-                    if (n.includes('natural') || n.includes('online')) s += 4;
-                    if (n.includes('hoaimy') || n.includes('namminh')) s += 3;
-                    if (n.includes('google')) s += 2;
+                    if (combined.includes('natural') || combined.includes('neural') || combined.includes('online')) s += 6;
+                    if (v.localService === false || u.includes('network')) s += 5;
+                    if (combined.includes('hoaimy') || combined.includes('namminh')) s += 4;
+                    if (combined.includes('gft') || combined.includes('vic') || combined.includes('google')) s += 3;
+                    if (u.includes('local')) s -= 2;
                     return s;
                 };
                 const viVoices = allVoices
@@ -1067,7 +1131,11 @@
                 state.voices.forEach(v => {
                     const opt = document.createElement('option');
                     opt.value = v.voiceURI;
-                    opt.textContent = `${v.name} (${v.lang})`;
+                    const uriMatch = (v.voiceURI || '').match(/vi-vn-x-([a-z0-9]+)/i);
+                    const variant = uriMatch ? ` (${uriMatch[1]})` : '';
+                    const isOnline = v.localService === false || /network|online|natural/i.test((v.voiceURI || '') + ' ' + (v.name || ''));
+                    const badge = isOnline ? ' [Online - Rõ nét]' : '';
+                    opt.textContent = `${v.name}${variant} (${v.lang})${badge}`;
                     select.appendChild(opt);
                 });
 
@@ -1145,54 +1213,192 @@
                 }
             }
 
-            function cancelSpeech() {
+            function ensureKeepAliveAudio(active) {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    if (active) {
+                        if (!keepAliveCtx) {
+                            keepAliveCtx = new AudioCtx();
+                            const osc = keepAliveCtx.createOscillator();
+                            keepAliveGain = keepAliveCtx.createGain();
+                            osc.frequency.value = 1;
+                            keepAliveGain.gain.value = 0.0001;
+                            osc.connect(keepAliveGain);
+                            keepAliveGain.connect(keepAliveCtx.destination);
+                            osc.start();
+                        }
+                        if (keepAliveCtx.state === 'suspended') {
+                            keepAliveCtx.resume().catch(() => {});
+                        }
+                        if (keepAliveGain) {
+                            keepAliveGain.gain.value = 0.0001;
+                        }
+                    } else if (keepAliveCtx && keepAliveCtx.state === 'running') {
+                        keepAliveCtx.suspend().catch(() => {});
+                    }
+                } catch (_) {}
+            }
+
+            function updateMediaSession() {
+                if (!('mediaSession' in navigator)) return;
+                try {
+                    const total = state.paras.length;
+                    const cur = total ? Math.min(state.paraIndex + 1, total) : 0;
+                    if (typeof MediaMetadata !== 'undefined') {
+                        navigator.mediaSession.metadata = new MediaMetadata({
+                            title: state.chapterTitle || 'Đang nghe truyện',
+                            artist: (currentBook && currentBook.title) || SITE_TITLE,
+                            album: total ? `Đoạn ${cur} / ${total}` : SITE_TITLE
+                        });
+                    }
+                    navigator.mediaSession.playbackState = state.isPlaying ? 'playing' : 'paused';
+                    if (!mediaSessionReady) {
+                        mediaSessionReady = true;
+                        const safeAction = (action, fn) => {
+                            try { navigator.mediaSession.setActionHandler(action, fn); } catch (_) {}
+                        };
+                        safeAction('play', () => { if (!state.isPlaying) togglePlay(); });
+                        safeAction('pause', () => { if (state.isPlaying) pause(); });
+                        safeAction('previoustrack', () => prevPara());
+                        safeAction('nexttrack', () => nextPara());
+                        safeAction('stop', () => stop());
+                    }
+                } catch (_) {}
+            }
+
+            function getOnlineTTSUrl(text) {
+                return `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=vi&q=${encodeURIComponent(text)}`;
+            }
+
+            function cancelSpeech(keepAlive = false) {
                 state.sessionId++;
                 state.queuedUpTo = -1;
+                mainAudio.onended = null;
+                mainAudio.onerror = null;
+                try {
+                    mainAudio.pause();
+                    mainAudio.removeAttribute('src');
+                    mainAudio.load();
+                } catch (_) {}
+                try {
+                    preloadAudio.removeAttribute('src');
+                } catch (_) {}
                 if ('speechSynthesis' in window) {
                     window.speechSynthesis.cancel();
                 }
+                if (!keepAlive) {
+                    ensureKeepAliveAudio(false);
+                }
             }
 
-            function cleanTextForTTS(text, seamless) {
+            function cleanTextForTTS(text) {
                 let s = String(text || '')
-                    .replace(/\.{3,}|…+/g, ', ')
-                    .replace(/[“”"「」『』]/g, '')
+                    .replace(/\.{2,}|…+/g, '. ')
+                    .replace(/[“”"「」『』«»]/g, '')
+                    .replace(/[—–]+/g, ', ')
                     .replace(/\s+/g, ' ')
+                    .replace(/([.!?,;:])\1+/g, '$1')
                     .trim();
-                if (seamless && s.length > 0) {
-                    // Convert sentence-ending punctuation (except decimal/version dots between digits) to commas
-                    s = s
-                        .replace(/(?<!\d)\.(?!\d)/g, ',')
-                        .replace(/[!?！？;；:：—–]+/g, ',')
-                        .replace(/(\s*,\s*)+/g, ', ')
-                        .replace(/^,\s*/, '')
-                        .trim();
-                    if (s && !s.endsWith(',')) s += ',';
-                }
+                if (s && !/[.!?]$/.test(s)) s += '.';
                 return s;
             }
 
+            function splitIntoSentenceChunks(text, maxLen = 180) {
+                if (text.length <= maxLen) return [text];
+                const sentences = text.split(/(?<=[.!?;])\s+/).filter(Boolean);
+                const chunks = [];
+                let current = '';
+
+                const pushPiece = (piece) => {
+                    if (piece.length <= maxLen) {
+                        chunks.push(piece);
+                        return;
+                    }
+                    // Fallback split by comma or whitespace if a single sentence is very long
+                    const subParts = piece.split(/(?<=,)\s+/).filter(Boolean);
+                    let buf = '';
+                    for (const sp of subParts) {
+                        if (buf && (buf.length + sp.length + 1) > maxLen) {
+                            chunks.push(buf);
+                            buf = sp;
+                        } else {
+                            buf = buf ? (buf + ' ' + sp) : sp;
+                        }
+                    }
+                    if (buf) {
+                        if (buf.length <= maxLen) {
+                            chunks.push(buf);
+                        } else {
+                            let rem = buf;
+                            while (rem.length > maxLen) {
+                                let cut = rem.lastIndexOf(' ', maxLen);
+                                if (cut <= 0) cut = maxLen;
+                                chunks.push(rem.slice(0, cut).trim());
+                                rem = rem.slice(cut).trim();
+                            }
+                            if (rem) chunks.push(rem);
+                        }
+                    }
+                };
+
+                for (const sent of sentences) {
+                    if (current && (current.length + sent.length + 1) > maxLen) {
+                        pushPiece(current);
+                        current = sent;
+                    } else {
+                        current = current ? (current + ' ' + sent) : sent;
+                    }
+                }
+                if (current) pushPiece(current);
+                return chunks;
+            }
+
             function buildSpeechChunk(startIdx) {
-                const seamless = state.settings.seamless !== false;
+                const isOnline = (state.settings.engine || 'online') === 'online';
+                const maxLen = isOnline ? 180 : 220;
+                const seamless = !!state.settings.seamless;
                 if (!seamless) {
-                    const t = cleanTextForTTS(state.paras[startIdx], false);
-                    return {
-                        text: t,
-                        segments: [{ paraIndex: startIdx, startChar: 0, endChar: t.length }],
-                        nextIdx: startIdx + 1
-                    };
+                    let idx = startIdx;
+                    while (idx < state.paras.length) {
+                        const t = cleanTextForTTS(state.paras[idx]);
+                        if (t) {
+                            const pieces = splitIntoSentenceChunks(t, maxLen);
+                            return {
+                                parts: pieces.map(p => ({
+                                    text: p,
+                                    paraIndex: idx,
+                                    segments: [{ paraIndex: idx, startChar: 0, endChar: p.length }]
+                                })),
+                                nextIdx: idx + 1
+                            };
+                        }
+                        idx++;
+                    }
+                    return { parts: [], nextIdx: idx };
                 }
 
-                const MAX_CHARS = 520;
+                const MAX_CHARS = isOnline ? 180 : 260;
                 const segments = [];
                 let fullText = '';
                 let idx = startIdx;
 
                 while (idx < state.paras.length) {
-                    const t = cleanTextForTTS(state.paras[idx], true);
+                    const t = cleanTextForTTS(state.paras[idx]);
                     if (!t) {
                         idx++;
                         continue;
+                    }
+                    if (segments.length === 0 && t.length > MAX_CHARS) {
+                        const pieces = splitIntoSentenceChunks(t, maxLen);
+                        return {
+                            parts: pieces.map(p => ({
+                                text: p,
+                                paraIndex: idx,
+                                segments: [{ paraIndex: idx, startChar: 0, endChar: p.length }]
+                            })),
+                            nextIdx: idx + 1
+                        };
                     }
                     if (segments.length > 0 && (fullText.length + t.length + 1) > MAX_CHARS) {
                         break;
@@ -1204,18 +1410,34 @@
                     if (fullText.length >= MAX_CHARS) break;
                 }
 
-                return { text: fullText, segments, nextIdx: idx };
+                if (!fullText) return { parts: [], nextIdx: idx };
+                return {
+                    parts: [{ text: fullText, paraIndex: segments[0].paraIndex, segments }],
+                    nextIdx: idx
+                };
             }
 
-            function enqueueUtterance(idx, currentSession) {
-                if (currentSession !== state.sessionId || !state.isPlaying) return;
-                if (idx >= state.paras.length) {
-                    handleChapterEnd();
-                    return;
-                }
+            function preloadNextOnlinePart(chunk, partIdx) {
+                try {
+                    let nextText = '';
+                    if (partIdx + 1 < chunk.parts.length) {
+                        nextText = chunk.parts[partIdx + 1].text;
+                    } else if (chunk.nextIdx < state.paras.length) {
+                        const nextChunk = buildSpeechChunk(chunk.nextIdx);
+                        if (nextChunk.parts.length) {
+                            nextText = nextChunk.parts[0].text;
+                        }
+                    }
+                    if (nextText) {
+                        preloadAudio.src = getOnlineTTSUrl(nextText);
+                        preloadAudio.load();
+                    }
+                } catch (_) {}
+            }
 
-                const chunk = buildSpeechChunk(idx);
-                if (!chunk.text) {
+            function playOnlineChunkPart(chunk, partIdx, currentSession) {
+                if (currentSession !== state.sessionId || !state.isPlaying) return;
+                if (partIdx >= chunk.parts.length) {
                     if (chunk.nextIdx < state.paras.length) {
                         enqueueUtterance(chunk.nextIdx, currentSession);
                     } else {
@@ -1224,24 +1446,96 @@
                     return;
                 }
 
-                state.paraIndex = chunk.segments[0].paraIndex;
-                updateUI();
-                scrollToActivePara();
-                saveProgress();
+                const part = chunk.parts[partIdx];
+                if (part.paraIndex !== state.paraIndex || partIdx === 0) {
+                    state.paraIndex = part.paraIndex;
+                    updateUI();
+                    scrollToActivePara();
+                    saveProgress();
+                }
+                updateMediaSession();
+                ensureKeepAliveAudio(true);
 
-                const utter = new SpeechSynthesisUtterance(chunk.text);
+                mainAudio.onended = () => {
+                    if (currentSession !== state.sessionId || !state.isPlaying) return;
+                    if (partIdx + 1 < chunk.parts.length) {
+                        playOnlineChunkPart(chunk, partIdx + 1, currentSession);
+                    } else if (chunk.nextIdx < state.paras.length) {
+                        enqueueUtterance(chunk.nextIdx, currentSession);
+                    } else {
+                        handleChapterEnd();
+                    }
+                };
+
+                mainAudio.onerror = () => {
+                    if (currentSession !== state.sessionId || !state.isPlaying) return;
+                    // Automatic fallback to system TTS if offline or stream blocked
+                    if ('speechSynthesis' in window) {
+                        speakChunkPart(chunk, partIdx, currentSession);
+                    } else {
+                        state.isPlaying = false;
+                        ensureKeepAliveAudio(false);
+                        updateUI();
+                        updateMediaSession();
+                    }
+                };
+
+                mainAudio.src = getOnlineTTSUrl(part.text);
+                mainAudio.volume = state.settings.volume ?? 0.85;
+                mainAudio.playbackRate = state.settings.rate || 1;
+                if ('preservesPitch' in mainAudio) mainAudio.preservesPitch = true;
+
+                const playPromise = mainAudio.play();
+                preloadNextOnlinePart(chunk, partIdx);
+                if (playPromise && typeof playPromise.catch === 'function') {
+                    playPromise.catch((err) => {
+                        if (currentSession !== state.sessionId || !state.isPlaying) return;
+                        if (err && err.name === 'AbortError') return;
+                        if ('speechSynthesis' in window) {
+                            speakChunkPart(chunk, partIdx, currentSession);
+                        } else {
+                            state.isPlaying = false;
+                            ensureKeepAliveAudio(false);
+                            updateUI();
+                            updateMediaSession();
+                        }
+                    });
+                }
+            }
+
+            function speakChunkPart(chunk, partIdx, currentSession) {
+                if (currentSession !== state.sessionId || !state.isPlaying) return;
+                if (partIdx >= chunk.parts.length) {
+                    if (chunk.nextIdx < state.paras.length) {
+                        enqueueUtterance(chunk.nextIdx, currentSession);
+                    } else {
+                        handleChapterEnd();
+                    }
+                    return;
+                }
+
+                const part = chunk.parts[partIdx];
+                if (part.paraIndex !== state.paraIndex || partIdx === 0) {
+                    state.paraIndex = part.paraIndex;
+                    updateUI();
+                    scrollToActivePara();
+                    saveProgress();
+                }
+
+                const utter = new SpeechSynthesisUtterance(part.text);
                 utter.lang = 'vi-VN';
                 utter.rate = state.settings.rate;
-                utter.pitch = state.settings.pitch || 0.95;
+                utter.pitch = state.settings.pitch || 1;
+                utter.volume = state.settings.volume ?? 0.85;
 
                 const selectedVoice = state.voices.find(v => v.voiceURI === state.settings.voiceURI);
                 if (selectedVoice) utter.voice = selectedVoice;
 
-                if (chunk.segments.length > 1) {
+                if (part.segments && part.segments.length > 1) {
                     utter.onboundary = (e) => {
                         if (currentSession !== state.sessionId || !state.isPlaying) return;
                         if (typeof e.charIndex !== 'number') return;
-                        const seg = chunk.segments.find(s => e.charIndex >= s.startChar && e.charIndex <= s.endChar);
+                        const seg = part.segments.find(s => e.charIndex >= s.startChar && e.charIndex <= s.endChar);
                         if (seg && seg.paraIndex !== state.paraIndex) {
                             state.paraIndex = seg.paraIndex;
                             updateUI();
@@ -1253,7 +1547,9 @@
 
                 utter.onend = () => {
                     if (currentSession !== state.sessionId || !state.isPlaying) return;
-                    if (chunk.nextIdx < state.paras.length) {
+                    if (partIdx + 1 < chunk.parts.length) {
+                        speakChunkPart(chunk, partIdx + 1, currentSession);
+                    } else if (chunk.nextIdx < state.paras.length) {
                         enqueueUtterance(chunk.nextIdx, currentSession);
                     } else {
                         handleChapterEnd();
@@ -1273,8 +1569,33 @@
                 window.speechSynthesis.speak(utter);
             }
 
+            function enqueueUtterance(idx, currentSession) {
+                if (currentSession !== state.sessionId || !state.isPlaying) return;
+                if (idx >= state.paras.length) {
+                    handleChapterEnd();
+                    return;
+                }
+
+                const chunk = buildSpeechChunk(idx);
+                if (!chunk.parts.length) {
+                    if (chunk.nextIdx < state.paras.length) {
+                        enqueueUtterance(chunk.nextIdx, currentSession);
+                    } else {
+                        handleChapterEnd();
+                    }
+                    return;
+                }
+
+                if ((state.settings.engine || 'online') === 'online') {
+                    playOnlineChunkPart(chunk, 0, currentSession);
+                } else {
+                    speakChunkPart(chunk, 0, currentSession);
+                }
+            }
+
             function speakCurrentPara() {
-                if (!('speechSynthesis' in window)) {
+                const isOnline = (state.settings.engine || 'online') === 'online';
+                if (!isOnline && !('speechSynthesis' in window)) {
                     alert('Trình duyệt của bạn không hỗ trợ đọc văn bản (Web Speech API).');
                     stop();
                     return;
@@ -1284,18 +1605,22 @@
                     return;
                 }
 
-                cancelSpeech();
+                cancelSpeech(isOnline);
                 const currentSession = state.sessionId;
                 state.isPlaying = true;
                 updateUI();
                 scrollToActivePara();
                 saveProgress();
 
-                // Small delay after cancel() prevents Android Chrome from dropping the new utterance
-                setTimeout(() => {
-                    if (currentSession !== state.sessionId || !state.isPlaying) return;
+                if (isOnline) {
                     enqueueUtterance(state.paraIndex, currentSession);
-                }, 40);
+                } else {
+                    // Small delay after cancel() prevents Android Chrome from dropping the new utterance
+                    setTimeout(() => {
+                        if (currentSession !== state.sessionId || !state.isPlaying) return;
+                        enqueueUtterance(state.paraIndex, currentSession);
+                    }, 40);
+                }
             }
 
             function handleChapterEnd() {
@@ -1316,12 +1641,15 @@
                 } else {
                     state.isPlaying = false;
                     state.paraIndex = 0;
+                    ensureKeepAliveAudio(false);
                     updateUI();
+                    updateMediaSession();
                 }
             }
 
             function openBar() {
-                if (!('speechSynthesis' in window)) {
+                const isOnline = (state.settings.engine || 'online') === 'online';
+                if (!isOnline && !('speechSynthesis' in window)) {
                     alert('Trình duyệt của bạn không hỗ trợ tính năng nghe truyện (Web Speech API).');
                     return;
                 }
@@ -1360,6 +1688,7 @@
                 state.isPlaying = false;
                 cancelSpeech();
                 updateUI();
+                updateMediaSession();
             }
 
             function stop(silent = false) {
@@ -1367,6 +1696,7 @@
                 state.paraIndex = 0;
                 cancelSpeech();
                 if (!silent) updateUI();
+                updateMediaSession();
             }
 
             function prevPara() {
@@ -1400,7 +1730,8 @@
 
             function onChapterLoaded(chap, paras) {
                 const wasPlaying = state.isPlaying;
-                cancelSpeech();
+                const isOnline = (state.settings.engine || 'online') === 'online';
+                cancelSpeech(wasPlaying && isOnline);
                 state.chapterTitle = chap.title || '';
                 state.paras = paras || [];
                 state.paraIndex = 0;
@@ -1421,6 +1752,7 @@
                     }
                 }
                 updateUI();
+                updateMediaSession();
             }
 
             function resumeSaved() {
@@ -1437,6 +1769,13 @@
                 document.getElementById('audioResumeBanner').classList.remove('visible');
             }
 
+            function setEngine(engine) {
+                state.settings.engine = engine === 'system' ? 'system' : 'online';
+                saveSettings();
+                syncSettingsUI();
+                if (state.isPlaying) speakCurrentPara();
+            }
+
             function setVoice(voiceURI) {
                 state.settings.voiceURI = voiceURI;
                 state.settings.userSelectedVoice = true;
@@ -1448,14 +1787,33 @@
                 state.settings.rate = rate;
                 saveSettings();
                 syncSettingsUI();
-                if (state.isPlaying) speakCurrentPara();
+                if (state.isPlaying) {
+                    if ((state.settings.engine || 'online') === 'online') {
+                        mainAudio.playbackRate = rate;
+                    } else {
+                        speakCurrentPara();
+                    }
+                }
             }
 
             function setPitch(pitch) {
                 state.settings.pitch = pitch;
                 saveSettings();
                 syncSettingsUI();
-                if (state.isPlaying) speakCurrentPara();
+                if (state.isPlaying && state.settings.engine === 'system') speakCurrentPara();
+            }
+
+            function setVolume(volume) {
+                state.settings.volume = volume;
+                saveSettings();
+                syncSettingsUI();
+                if (state.isPlaying) {
+                    if ((state.settings.engine || 'online') === 'online') {
+                        mainAudio.volume = volume;
+                    } else {
+                        speakCurrentPara();
+                    }
+                }
             }
 
             function cycleRate() {
@@ -1608,9 +1966,11 @@
                 onChapterLoaded,
                 resumeSaved,
                 dismissResumeBanner,
+                setEngine,
                 setVoice,
                 setRate,
                 setPitch,
+                setVolume,
                 setSeamless,
                 cycleRate,
                 setAutoScroll,
