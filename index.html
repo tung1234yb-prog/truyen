@@ -959,7 +959,7 @@
                 .map((p, pIdx) => `<p data-para-index="${pIdx}" onclick="AudioReader.onParagraphClick(${pIdx})">${escapeHtml(p)}</p>`)
                 .join('');
 
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: document.hidden ? 'auto' : 'smooth' });
 
             document.querySelectorAll('.chapter-item').forEach((el, i) => {
                 el.classList.toggle('active', i === idx);
@@ -1211,7 +1211,7 @@
                 if (!state.settings.autoScroll) return;
                 const el = document.querySelector(`#chapterContent p[data-para-index="${state.paraIndex}"]`);
                 if (el) {
-                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    el.scrollIntoView({ behavior: document.hidden ? 'auto' : 'smooth', block: 'center' });
                 }
             }
 
@@ -1292,9 +1292,11 @@
                     d.onloadedmetadata = null;
                     try {
                         d.pause();
-                        d.removeAttribute('src');
-                        d.removeAttribute('data-tts-url');
-                        d.load();
+                        if (!keepAlive) {
+                            d.removeAttribute('src');
+                            d.removeAttribute('data-tts-url');
+                            d.load();
+                        }
                     } catch (_) {}
                 });
                 if ('speechSynthesis' in window) {
@@ -1367,14 +1369,14 @@
                 return chunks;
             }
 
-            function buildSpeechChunk(startIdx, startClauseIdx = 0) {
+            function buildSpeechChunk(startIdx, startClauseIdx = 0, parasList = state.paras) {
                 const isOnline = (state.settings.engine || 'online') === 'online';
                 const maxLen = isOnline ? 180 : 240;
                 const seamless = state.settings.seamless !== false;
                 if (!seamless) {
                     let idx = startIdx;
-                    while (idx < state.paras.length) {
-                        const t = cleanTextForTTS(state.paras[idx], false);
+                    while (idx < parasList.length) {
+                        const t = cleanTextForTTS(parasList[idx], false);
                         if (t) {
                             const pieces = splitIntoSentenceChunks(t, maxLen);
                             return {
@@ -1398,8 +1400,8 @@
                 let idx = startIdx;
                 let cIdx = startClauseIdx;
 
-                while (idx < state.paras.length) {
-                    const t = cleanTextForTTS(state.paras[idx], true);
+                while (idx < parasList.length) {
+                    const t = cleanTextForTTS(parasList[idx], true);
                     if (!t) {
                         idx++;
                         cIdx = 0;
@@ -1446,6 +1448,19 @@
                 };
             }
 
+            function getNextChapterFirstChunkText() {
+                if (!state.settings.autoNext || currentChapterIndex >= chapters.length - 1) return '';
+                if (state.sleepMode && state.sleepMode.startsWith('chapter') && (state.sleepChaptersLeft || 1) <= 1) {
+                    return '';
+                }
+                const nextChap = chapters[currentChapterIndex + 1];
+                if (!nextChap || !nextChap.content) return '';
+                const nextParas = String(nextChap.content).split('\n\n').filter(p => p.trim());
+                if (!nextParas.length) return '';
+                const nextChunk = buildSpeechChunk(0, 0, nextParas);
+                return nextChunk.parts.length ? nextChunk.parts[0].text : '';
+            }
+
             function preloadNextOnlinePart(chunk, partIdx) {
                 try {
                     let nextText = '';
@@ -1456,6 +1471,8 @@
                         if (nextChunk.parts.length) {
                             nextText = nextChunk.parts[0].text;
                         }
+                    } else {
+                        nextText = getNextChapterFirstChunkText();
                     }
                     if (nextText) {
                         const standbyDeck = decks[1 - activeDeckIdx];
@@ -1565,12 +1582,12 @@
                 };
 
                 const url = getOnlineTTSUrl(part.text);
-                const alreadyBuffered = deck.getAttribute('data-tts-url') === url && deck.readyState >= 2;
-                if (alreadyBuffered) {
-                    if (deck.duration > 0.35) {
+                const sameUrlLoaded = deck.getAttribute('data-tts-url') === url;
+                if (sameUrlLoaded) {
+                    if (deck.readyState >= 1 && deck.duration > 0.35) {
                         leadTrimmed = true;
                         try { deck.currentTime = LEAD_TRIM; } catch (_) {}
-                    } else {
+                    } else if (deck.readyState >= 1) {
                         try { deck.currentTime = 0; } catch (_) {}
                     }
                 } else {
@@ -1829,16 +1846,42 @@
             function onChapterLoaded(chap, paras) {
                 const wasPlaying = state.isPlaying;
                 const isOnline = (state.settings.engine || 'online') === 'online';
-                cancelSpeech(wasPlaying && isOnline);
                 state.chapterTitle = chap.title || '';
                 state.paras = paras || [];
                 state.paraIndex = 0;
 
                 dismissResumeBanner();
                 if (wasPlaying && state.paras.length) {
-                    speakCurrentPara();
+                    if (isOnline) {
+                        state.sessionId++;
+                        clearTrimTimer();
+                        const firstChunk = buildSpeechChunk(0, 0);
+                        if (firstChunk.parts.length) {
+                            const firstUrl = getOnlineTTSUrl(firstChunk.parts[0].text);
+                            const matchedIdx = decks.findIndex(d => d.getAttribute('data-tts-url') === firstUrl);
+                            if (matchedIdx !== -1) {
+                                activeDeckIdx = matchedIdx;
+                                const otherDeck = decks[1 - activeDeckIdx];
+                                otherDeck.onended = null;
+                                otherDeck.ontimeupdate = null;
+                                otherDeck.onloadedmetadata = null;
+                                try { otherDeck.pause(); } catch (_) {}
+                            }
+                        }
+                        state.isPlaying = true;
+                        updateUI();
+                        scrollToActivePara();
+                        saveProgress();
+                        updateMediaSession();
+                        enqueueUtterance(0, state.sessionId, 0);
+                    } else {
+                        cancelSpeech(false);
+                        speakCurrentPara();
+                    }
                     return;
                 }
+
+                cancelSpeech(false);
 
                 state.isPlaying = false;
                 if (currentBook && state.paras.length) {
@@ -2028,6 +2071,13 @@
                 }
 
                 window.addEventListener('beforeunload', () => cancelSpeech());
+
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden && state.isBarOpen) {
+                        updateUI();
+                        scrollToActivePara();
+                    }
+                });
 
                 document.addEventListener('click', (e) => {
                     const pop = document.getElementById('audioSettingsPopover');
