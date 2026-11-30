@@ -1009,10 +1009,12 @@
             const SETTINGS_KEY = 'novel_audio_settings';
             const RATES = [0.75, 1, 1.25, 1.5, 1.75, 2];
 
-            const mainAudio = new Audio();
-            mainAudio.preload = 'auto';
-            const preloadAudio = new Audio();
-            preloadAudio.preload = 'auto';
+            const decks = [new Audio(), new Audio()];
+            decks.forEach(d => { d.preload = 'auto'; });
+            let activeDeckIdx = 0;
+            let trimInterval = null;
+            const LEAD_TRIM = 0.07;
+            const TAIL_TRIM = 0.52;
             let keepAliveCtx = null;
             let keepAliveGain = null;
             let mediaSessionReady = false;
@@ -1267,23 +1269,34 @@
                 } catch (_) {}
             }
 
+            function clearTrimTimer() {
+                if (trimInterval) {
+                    clearInterval(trimInterval);
+                    trimInterval = null;
+                }
+            }
+
             function getOnlineTTSUrl(text) {
-                return `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=vi&q=${encodeURIComponent(text)}`;
+                const cleanQ = String(text || '').replace(/[,;:\s]+$/, '').trim() || String(text || '');
+                return `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl=vi&q=${encodeURIComponent(cleanQ)}`;
             }
 
             function cancelSpeech(keepAlive = false) {
                 state.sessionId++;
                 state.queuedUpTo = -1;
-                mainAudio.onended = null;
-                mainAudio.onerror = null;
-                try {
-                    mainAudio.pause();
-                    mainAudio.removeAttribute('src');
-                    mainAudio.load();
-                } catch (_) {}
-                try {
-                    preloadAudio.removeAttribute('src');
-                } catch (_) {}
+                clearTrimTimer();
+                decks.forEach(d => {
+                    d.onended = null;
+                    d.onerror = null;
+                    d.ontimeupdate = null;
+                    d.onloadedmetadata = null;
+                    try {
+                        d.pause();
+                        d.removeAttribute('src');
+                        d.removeAttribute('data-tts-url');
+                        d.load();
+                    } catch (_) {}
+                });
                 if ('speechSynthesis' in window) {
                     window.speechSynthesis.cancel();
                 }
@@ -1316,57 +1329,45 @@
                 return s;
             }
 
-            function splitIntoSentenceChunks(text, maxLen = 180) {
-                if (text.length <= maxLen) return [text];
-                const sentences = text.split(/(?<=[.!?;])\s+/).filter(Boolean);
-                const chunks = [];
-                let current = '';
-
-                const pushPiece = (piece) => {
-                    if (piece.length <= maxLen) {
-                        chunks.push(piece);
-                        return;
-                    }
-                    // Fallback split by comma or whitespace if a single sentence is very long
-                    const subParts = piece.split(/(?<=,)\s+/).filter(Boolean);
-                    let buf = '';
-                    for (const sp of subParts) {
-                        if (buf && (buf.length + sp.length + 1) > maxLen) {
-                            chunks.push(buf);
-                            buf = sp;
-                        } else {
-                            buf = buf ? (buf + ' ' + sp) : sp;
-                        }
-                    }
-                    if (buf) {
-                        if (buf.length <= maxLen) {
-                            chunks.push(buf);
-                        } else {
-                            let rem = buf;
-                            while (rem.length > maxLen) {
-                                let cut = rem.lastIndexOf(' ', maxLen);
-                                if (cut <= 0) cut = maxLen;
-                                chunks.push(rem.slice(0, cut).trim());
-                                rem = rem.slice(cut).trim();
-                            }
-                            if (rem) chunks.push(rem);
-                        }
-                    }
-                };
-
-                for (const sent of sentences) {
-                    if (current && (current.length + sent.length + 1) > maxLen) {
-                        pushPiece(current);
-                        current = sent;
+            function splitAtomicClauses(text, maxLen = 180) {
+                if (!text) return [];
+                const rawClauses = text.split(/(?<=[.!?;,])\s+/).filter(Boolean);
+                const result = [];
+                for (const c of rawClauses) {
+                    if (c.length <= maxLen) {
+                        result.push(c);
                     } else {
-                        current = current ? (current + ' ' + sent) : sent;
+                        let rem = c;
+                        while (rem.length > maxLen) {
+                            let cut = rem.lastIndexOf(' ', maxLen);
+                            if (cut <= 0) cut = maxLen;
+                            result.push(rem.slice(0, cut).trim());
+                            rem = rem.slice(cut).trim();
+                        }
+                        if (rem) result.push(rem);
                     }
                 }
-                if (current) pushPiece(current);
+                return result;
+            }
+
+            function splitIntoSentenceChunks(text, maxLen = 180) {
+                if (text.length <= maxLen) return [text];
+                const clauses = splitAtomicClauses(text, maxLen);
+                const chunks = [];
+                let buf = '';
+                for (const cl of clauses) {
+                    if (buf && (buf.length + cl.length + 1) > maxLen) {
+                        chunks.push(buf);
+                        buf = cl;
+                    } else {
+                        buf = buf ? (buf + ' ' + cl) : cl;
+                    }
+                }
+                if (buf) chunks.push(buf);
                 return chunks;
             }
 
-            function buildSpeechChunk(startIdx) {
+            function buildSpeechChunk(startIdx, startClauseIdx = 0) {
                 const isOnline = (state.settings.engine || 'online') === 'online';
                 const maxLen = isOnline ? 180 : 240;
                 const seamless = state.settings.seamless !== false;
@@ -1382,50 +1383,66 @@
                                     paraIndex: idx,
                                     segments: [{ paraIndex: idx, startChar: 0, endChar: p.length }]
                                 })),
-                                nextIdx: idx + 1
+                                nextIdx: idx + 1,
+                                nextClauseIdx: 0
                             };
                         }
                         idx++;
                     }
-                    return { parts: [], nextIdx: idx };
+                    return { parts: [], nextIdx: idx, nextClauseIdx: 0 };
                 }
 
-                const MAX_CHARS = isOnline ? 180 : 240;
+                const MAX_CHARS = isOnline ? 180 : 280;
                 const segments = [];
                 let fullText = '';
                 let idx = startIdx;
+                let cIdx = startClauseIdx;
 
                 while (idx < state.paras.length) {
                     const t = cleanTextForTTS(state.paras[idx], true);
                     if (!t) {
                         idx++;
+                        cIdx = 0;
                         continue;
                     }
-                    if (segments.length === 0 && t.length > MAX_CHARS) {
-                        const pieces = splitIntoSentenceChunks(t, maxLen);
-                        return {
-                            parts: pieces.map(p => ({
-                                text: p,
-                                paraIndex: idx,
-                                segments: [{ paraIndex: idx, startChar: 0, endChar: p.length }]
-                            })),
-                            nextIdx: idx + 1
-                        };
+                    const clauses = splitAtomicClauses(t, MAX_CHARS);
+                    if (cIdx >= clauses.length) {
+                        idx++;
+                        cIdx = 0;
+                        continue;
                     }
-                    if (segments.length > 0 && (fullText.length + t.length + 1) > MAX_CHARS) {
-                        break;
+
+                    const paraStartChar = fullText.length ? fullText.length + 1 : 0;
+                    let addedFromPara = false;
+                    while (cIdx < clauses.length) {
+                        const cl = clauses[cIdx];
+                        if (fullText.length > 0 && (fullText.length + 1 + cl.length) > MAX_CHARS) {
+                            if (addedFromPara) {
+                                segments.push({ paraIndex: idx, startChar: paraStartChar, endChar: fullText.length });
+                            }
+                            return {
+                                parts: [{ text: fullText, paraIndex: segments[0].paraIndex, segments }],
+                                nextIdx: idx,
+                                nextClauseIdx: cIdx
+                            };
+                        }
+                        fullText += (fullText ? ' ' : '') + cl;
+                        addedFromPara = true;
+                        cIdx++;
                     }
-                    const startChar = fullText.length;
-                    fullText += (fullText ? ' ' : '') + t;
-                    segments.push({ paraIndex: idx, startChar, endChar: fullText.length });
+                    if (addedFromPara) {
+                        segments.push({ paraIndex: idx, startChar: paraStartChar, endChar: fullText.length });
+                    }
                     idx++;
+                    cIdx = 0;
                     if (fullText.length >= MAX_CHARS) break;
                 }
 
-                if (!fullText) return { parts: [], nextIdx: idx };
+                if (!fullText) return { parts: [], nextIdx: idx, nextClauseIdx: 0 };
                 return {
                     parts: [{ text: fullText, paraIndex: segments[0].paraIndex, segments }],
-                    nextIdx: idx
+                    nextIdx: idx,
+                    nextClauseIdx: cIdx
                 };
             }
 
@@ -1435,14 +1452,19 @@
                     if (partIdx + 1 < chunk.parts.length) {
                         nextText = chunk.parts[partIdx + 1].text;
                     } else if (chunk.nextIdx < state.paras.length) {
-                        const nextChunk = buildSpeechChunk(chunk.nextIdx);
+                        const nextChunk = buildSpeechChunk(chunk.nextIdx, chunk.nextClauseIdx || 0);
                         if (nextChunk.parts.length) {
                             nextText = nextChunk.parts[0].text;
                         }
                     }
                     if (nextText) {
-                        preloadAudio.src = getOnlineTTSUrl(nextText);
-                        preloadAudio.load();
+                        const standbyDeck = decks[1 - activeDeckIdx];
+                        const nextUrl = getOnlineTTSUrl(nextText);
+                        if (standbyDeck.getAttribute('data-tts-url') !== nextUrl) {
+                            standbyDeck.setAttribute('data-tts-url', nextUrl);
+                            standbyDeck.src = nextUrl;
+                            standbyDeck.load();
+                        }
                     }
                 } catch (_) {}
             }
@@ -1451,7 +1473,7 @@
                 if (currentSession !== state.sessionId || !state.isPlaying) return;
                 if (partIdx >= chunk.parts.length) {
                     if (chunk.nextIdx < state.paras.length) {
-                        enqueueUtterance(chunk.nextIdx, currentSession);
+                        enqueueUtterance(chunk.nextIdx, currentSession, chunk.nextClauseIdx || 0);
                     } else {
                         handleChapterEnd();
                     }
@@ -1468,20 +1490,70 @@
                 updateMediaSession();
                 ensureKeepAliveAudio(true);
 
-                mainAudio.onended = () => {
-                    if (currentSession !== state.sessionId || !state.isPlaying) return;
+                clearTrimTimer();
+                const deck = decks[activeDeckIdx];
+                const standbyDeck = decks[1 - activeDeckIdx];
+                standbyDeck.onended = null;
+                standbyDeck.onerror = null;
+                standbyDeck.ontimeupdate = null;
+                standbyDeck.onloadedmetadata = null;
+
+                let advanced = false;
+                let leadTrimmed = false;
+                const advance = () => {
+                    if (advanced || currentSession !== state.sessionId || !state.isPlaying) return;
+                    advanced = true;
+                    clearTrimTimer();
+                    deck.onended = null;
+                    deck.ontimeupdate = null;
+                    deck.onloadedmetadata = null;
+                    try { deck.pause(); } catch (_) {}
+
+                    activeDeckIdx = 1 - activeDeckIdx;
                     if (partIdx + 1 < chunk.parts.length) {
                         playOnlineChunkPart(chunk, partIdx + 1, currentSession);
                     } else if (chunk.nextIdx < state.paras.length) {
-                        enqueueUtterance(chunk.nextIdx, currentSession);
+                        enqueueUtterance(chunk.nextIdx, currentSession, chunk.nextClauseIdx || 0);
                     } else {
                         handleChapterEnd();
                     }
                 };
 
-                mainAudio.onerror = () => {
-                    if (currentSession !== state.sessionId || !state.isPlaying) return;
-                    // Automatic fallback to system TTS if offline or stream blocked
+                const checkProgressAndTrim = () => {
+                    if (advanced || currentSession !== state.sessionId || !state.isPlaying) return;
+                    const dur = deck.duration;
+                    if (!dur || !isFinite(dur)) return;
+
+                    if (part.segments && part.segments.length > 1 && dur > 0.5) {
+                        const effDur = Math.max(0.1, dur - LEAD_TRIM - TAIL_TRIM);
+                        const frac = Math.max(0, Math.min(1, (deck.currentTime - LEAD_TRIM) / effDur));
+                        const charPos = Math.floor(frac * part.text.length);
+                        const seg = part.segments.find(s => charPos >= s.startChar && charPos <= s.endChar);
+                        if (seg && seg.paraIndex !== state.paraIndex) {
+                            state.paraIndex = seg.paraIndex;
+                            updateUI();
+                            scrollToActivePara();
+                            saveProgress();
+                            updateMediaSession();
+                        }
+                    }
+
+                    if (dur > 0.85 && (dur - deck.currentTime) <= TAIL_TRIM && !deck.paused) {
+                        advance();
+                    }
+                };
+
+                deck.onloadedmetadata = () => {
+                    if (!leadTrimmed && deck.duration > 0.35 && deck.currentTime < LEAD_TRIM) {
+                        leadTrimmed = true;
+                        try { deck.currentTime = LEAD_TRIM; } catch (_) {}
+                    }
+                };
+                deck.ontimeupdate = checkProgressAndTrim;
+                deck.onended = advance;
+                deck.onerror = () => {
+                    if (advanced || currentSession !== state.sessionId || !state.isPlaying) return;
+                    clearTrimTimer();
                     if ('speechSynthesis' in window) {
                         speakChunkPart(chunk, partIdx, currentSession);
                     } else {
@@ -1492,17 +1564,31 @@
                     }
                 };
 
-                mainAudio.src = getOnlineTTSUrl(part.text);
-                mainAudio.volume = state.settings.volume ?? 0.85;
-                mainAudio.playbackRate = state.settings.rate || 1;
-                if ('preservesPitch' in mainAudio) mainAudio.preservesPitch = true;
+                const url = getOnlineTTSUrl(part.text);
+                const alreadyBuffered = deck.getAttribute('data-tts-url') === url && deck.readyState >= 2;
+                if (alreadyBuffered) {
+                    if (deck.duration > 0.35) {
+                        leadTrimmed = true;
+                        try { deck.currentTime = LEAD_TRIM; } catch (_) {}
+                    } else {
+                        try { deck.currentTime = 0; } catch (_) {}
+                    }
+                } else {
+                    deck.setAttribute('data-tts-url', url);
+                    deck.src = url;
+                }
+                deck.volume = state.settings.volume ?? 0.85;
+                deck.playbackRate = state.settings.rate || 1;
+                if ('preservesPitch' in deck) deck.preservesPitch = true;
 
-                const playPromise = mainAudio.play();
+                trimInterval = setInterval(checkProgressAndTrim, 45);
+                const playPromise = deck.play();
                 preloadNextOnlinePart(chunk, partIdx);
                 if (playPromise && typeof playPromise.catch === 'function') {
                     playPromise.catch((err) => {
-                        if (currentSession !== state.sessionId || !state.isPlaying) return;
+                        if (advanced || currentSession !== state.sessionId || !state.isPlaying) return;
                         if (err && err.name === 'AbortError') return;
+                        clearTrimTimer();
                         if ('speechSynthesis' in window) {
                             speakChunkPart(chunk, partIdx, currentSession);
                         } else {
@@ -1519,7 +1605,7 @@
                 if (currentSession !== state.sessionId || !state.isPlaying) return;
                 if (partIdx >= chunk.parts.length) {
                     if (chunk.nextIdx < state.paras.length) {
-                        enqueueUtterance(chunk.nextIdx, currentSession);
+                        enqueueUtterance(chunk.nextIdx, currentSession, chunk.nextClauseIdx || 0);
                     } else {
                         handleChapterEnd();
                     }
@@ -1562,7 +1648,7 @@
                     if (partIdx + 1 < chunk.parts.length) {
                         speakChunkPart(chunk, partIdx + 1, currentSession);
                     } else if (chunk.nextIdx < state.paras.length) {
-                        enqueueUtterance(chunk.nextIdx, currentSession);
+                        enqueueUtterance(chunk.nextIdx, currentSession, chunk.nextClauseIdx || 0);
                     } else {
                         handleChapterEnd();
                     }
@@ -1581,17 +1667,17 @@
                 window.speechSynthesis.speak(utter);
             }
 
-            function enqueueUtterance(idx, currentSession) {
+            function enqueueUtterance(idx, currentSession, clauseIdx = 0) {
                 if (currentSession !== state.sessionId || !state.isPlaying) return;
                 if (idx >= state.paras.length) {
                     handleChapterEnd();
                     return;
                 }
 
-                const chunk = buildSpeechChunk(idx);
+                const chunk = buildSpeechChunk(idx, clauseIdx);
                 if (!chunk.parts.length) {
                     if (chunk.nextIdx < state.paras.length) {
-                        enqueueUtterance(chunk.nextIdx, currentSession);
+                        enqueueUtterance(chunk.nextIdx, currentSession, chunk.nextClauseIdx || 0);
                     } else {
                         handleChapterEnd();
                     }
@@ -1801,7 +1887,7 @@
                 syncSettingsUI();
                 if (state.isPlaying) {
                     if ((state.settings.engine || 'online') === 'online') {
-                        mainAudio.playbackRate = rate;
+                        decks[activeDeckIdx].playbackRate = rate;
                     } else {
                         speakCurrentPara();
                     }
@@ -1821,7 +1907,7 @@
                 syncSettingsUI();
                 if (state.isPlaying) {
                     if ((state.settings.engine || 'online') === 'online') {
-                        mainAudio.volume = volume;
+                        decks[activeDeckIdx].volume = volume;
                     } else {
                         speakCurrentPara();
                     }
