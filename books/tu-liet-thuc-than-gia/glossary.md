@@ -22,8 +22,11 @@
 | 刘大志 | Lưu Đại Chí | |
 | 张狂 | Trương Cuồng | |
 | 顾云鹏 | Cố Vân Bằng | |
+| 顾威荣 | Cố Uy Vinh | |
 | 肖志刚 | Tiêu Chí Cương | |
-| 莲娜 | Liên Na | |
+| 罗伊莲娜 | Roylena | Không dịch là Liên Na / La Y Liên Na |
+| 奥洛夫 | Orlov | Không dịch là Olof / Olov / Áo Lạc Phu |
+| 弗仑萨 | Florensa | Không dịch là Flenza / Phất Luân Tát |
 | 陈风河 | Trần Phong Hà | |
 | 孤舟 | Cô Chu | |
 | 封守本 | Phong Thủ Bản | Cục trưởng Quản Lý Cục |
