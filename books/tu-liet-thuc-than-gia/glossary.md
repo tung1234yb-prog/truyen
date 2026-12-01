@@ -20,6 +20,9 @@
   - `奥洛夫 → Orlov`, `弗仑萨 → Florensa`, `罗伊莲娜 → Roylena`
   - `哈里森 → Harrison`, `乔纳森 → Jonathan`, `劳德诺 → Lauderno`, `克劳福德 → Crawford`
   - `约翰·斯特庞 → John Strong`, `鲍勃·亨特尔 → Bob Hunter`, `约翰逊·史密斯 → Johnson Smith`, `福莱特·伊文 → Follett Evan`, `德米特里·伊万诺夫 → Dmitry Ivanov`
+  - `克里斯 → Chris`, `乔治亚·沃伦 → Georgia Warren`, `莎莉·沃伦 → Sally Warren`
+  - Nhân vật mới (Ch 251–400): `陆道兴 → Lục Đạo Hưng`, `郭九霄 → Quách Cửu Tiêu`
+  - Thuật ngữ mới (Ch 251–400): `【秦思洋后援会】 → 【Hội Hậu Thuẫn Tần Tư Dương】`, `【奇迹楼】 → 【Kỳ Tích Lâu】`, `【思洋楼】 → 【Tư Dương Lâu】`, `【奇迹哥】 → 【Kỳ Tích Ca】`, `【玉面小飞龙】 → 【Ngọc Diện Tiểu Phi Long】`, `【舞影者】 → 【Vũ Ảnh Giả】`, `【古斗士】 → 【Cổ Đấu Sĩ】`, `【潜行刺客】 → 【Tiềm Hành Thích Khách】`, `【泰坦茅草】 → 【Thái Thản Mao Thảo】`
 
 ## Block D — Đoạn văn mẫu chuẩn (Golden Sample)
 > Tần Tư Dương cuối cùng vẫn ngồi xuống.
