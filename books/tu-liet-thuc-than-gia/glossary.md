@@ -1,5 +1,43 @@
 # Glossary — Tự Liệt Thực Thần Giả (序列：吃神者)
 
+## Block A — Ngôi kể & Giọng văn chủ đạo (Narrator Voice Lock)
+- **Ngôi kể nhân vật chính (Tần Tư Dương)**: Dùng duy nhất **`hắn`** trong toàn bộ lời dẫn. **CẤM TUYỆT ĐỐI** dùng `cậu ta`, `anh ta`, `y`, `gã` để chỉ Tần Tư Dương trong trần thuật.
+- **Giọng văn**: Đô thị / Mạt thế / Dị năng — gọn, dứt khoát, lạnh lùng, thực tế; hội thoại tự nhiên, sắc bén, không sến cổ trang.
+- **Cấm văn convert**: Hạn chế tối đa lặp `"của"`, `"một cái"`, `"không khỏi"`, `"nhìn về phía"`, `"trong lòng thầm nghĩ"`.
+
+## Block B — Ma trận xưng hô cố định (Pronoun Matrix)
+- **Tần Tư Dương ↔ Lý Thiên Minh**: Lý Thiên Minh gọi `em / Tần Tư Dương / bạn học Tần` — xưng `tôi / thầy`; Tần Tư Dương gọi `ông / thầy Lý` — xưng `tôi`.
+- **Tần Tư Dương ↔ Bạn đồng trang lứa / người ngang hàng**: `tôi – cậu / ông` (hoặc gọi tên).
+- **Tần Tư Dương ↔ Cấp trên / Giáo sư / Cục trưởng**: `tôi – ngài / ông / Cục trưởng Phong / Hiệu trưởng Lý / Trưởng phòng Tiền`.
+- **Tần Tư Dương ↔ Đàn em / Người thân thiết**: `anh – chú / cậu`, `tôi – anh Triệu` (với Triệu Tứ Phương).
+- **Tần Tư Dương ↔ Kẻ địch / Lúc xung đột**: `tao – mày` hoặc `tôi – ngươi / ông`.
+
+## Block C — Khóa dấu câu, ngoặc hệ thống & trật tự chức danh (Formatting Lock)
+- **Lời thoại**: Bắt buộc dùng ngoặc kép `"..."`, **CẤM TUYỆT ĐỐI** dùng gạch đầu dòng `- ...` đầu dòng thoại.
+- **Khung hệ thống / Kỹ năng / Danh xưng / Diễn đàn**: Giữ nguyên **`【...】`**, **CẤM** tự ý đổi thành `[...]` hay `(...)`.
+- **Trật tự chức danh**: `Chức danh + Họ/Tên` (`Hiệu trưởng Lý`, `Cục trưởng Phong`, `Trưởng phòng Tiền`, `Thầy Lý`).
+- **Quy tắc Hán-Việt chuẩn**: Tên riêng, Tự Liệt, kỹ năng, bảo vật, thần minh dùng **Hán-Việt giữ nguyên trật tự chữ gốc** (`献祭巨藤 → Hiến Tế Cự Đằng`, `藤蔓之心 → Đằng Mạn Chi Tâm`). Tên phương Tây chốt **1 bản Latin chuẩn duy nhất**:
+  - `奥洛夫 → Orlov`, `弗仑萨 → Florensa`, `罗伊莲娜 → Roylena`
+  - `哈里森 → Harrison`, `乔纳森 → Jonathan`, `劳德诺 → Lauderno`, `克劳福德 → Crawford`
+  - `约翰·斯特庞 → John Strong`, `鲍勃·亨特尔 → Bob Hunter`, `约翰逊·史密斯 → Johnson Smith`, `福莱特·伊文 → Follett Evan`, `德米特里·伊万诺夫 → Dmitry Ivanov`
+
+## Block D — Đoạn văn mẫu chuẩn (Golden Sample)
+> Tần Tư Dương cuối cùng vẫn ngồi xuống.
+> 
+> Bởi vì Lý Thiên Minh không có lý do để giết hắn, cũng không có năng lực giết hắn.
+> 
+> Nếu vận dụng 【Bạo Lực】, hắn tự tin rằng dù Lý Thiên Minh là 【Tát Mãn】 Tự Liệt cấp ba, cũng chỉ một chiêu là quy tây.
+> 
+> Cứ xem Lý Thiên Minh định nói gì đã.
+> 
+> Lý Thiên Minh tháo kính xuống. Không còn cặp kính che chắn, đôi mắt nhỏ vốn có chút híp híp của ông ta lập tức trở nên sắc bén, mang theo đầy vẻ từng trải.
+> 
+> "Tần Tư Dương, tôi đã đem hết lai lịch của mình ra nói thẳng, chính là muốn cậu tin tôi, đừng nghĩ tôi tìm cậu là có mưu đồ gì."
+> 
+> "Không mưu đồ gì thì sao lại tìm tôi nói chuyện?"
+> 
+> "Ừm... cậu nói cũng phải. Ý tôi là tôi không có ý định hãm hại cậu. Ngược lại, tôi có thể giúp cậu."
+
 ## Quy tắc dịch & văn phong
 - **Tên riêng, danh xưng Tự Liệt, kỹ năng, thần minh/quái vật, vật phẩm, tổ chức**: dùng **Hán-Việt, giữ nguyên trật tự chữ gốc** (ví dụ: `献祭巨藤 → Hiến Tế Cự Đằng`, `藤蔓之心 → Đằng Mạn Chi Tâm`).
 - **Từ ngữ thông thường, hội thoại**: tiếng Việt tự nhiên, mượt mà.

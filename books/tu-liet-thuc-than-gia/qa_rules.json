@@ -1,0 +1,10 @@
+{
+  "forbid_dialogue_dash": true,
+  "system_bracket": "【】",
+  "system_keywords": ["Kỹ năng", "Nhiệm vụ", "Tự Liệt", "Cảnh giới", "Vật phẩm"],
+  "banned_narrator_pronouns": ["anh ta", "cậu ta"],
+  "banned_pronoun_max_per_chapter": 3,
+  "forbidden_terms": {
+    "Ví dụ biến thể sai": "Thuật ngữ chuẩn"
+  }
+}
