@@ -1853,20 +1853,24 @@
                 dismissResumeBanner();
                 if (wasPlaying && state.paras.length) {
                     if (isOnline) {
-                        state.sessionId++;
-                        clearTrimTimer();
+                        let matchedIdx = -1;
                         const firstChunk = buildSpeechChunk(0, 0);
                         if (firstChunk.parts.length) {
                             const firstUrl = getOnlineTTSUrl(firstChunk.parts[0].text);
-                            const matchedIdx = decks.findIndex(d => d.getAttribute('data-tts-url') === firstUrl);
-                            if (matchedIdx !== -1) {
-                                activeDeckIdx = matchedIdx;
-                                const otherDeck = decks[1 - activeDeckIdx];
-                                otherDeck.onended = null;
-                                otherDeck.ontimeupdate = null;
-                                otherDeck.onloadedmetadata = null;
-                                try { otherDeck.pause(); } catch (_) {}
-                            }
+                            matchedIdx = decks.findIndex(d => d.getAttribute('data-tts-url') === firstUrl);
+                        }
+                        if (matchedIdx !== -1) {
+                            state.sessionId++;
+                            clearTrimTimer();
+                            activeDeckIdx = matchedIdx;
+                            const otherDeck = decks[1 - activeDeckIdx];
+                            otherDeck.onended = null;
+                            otherDeck.onerror = null;
+                            otherDeck.ontimeupdate = null;
+                            otherDeck.onloadedmetadata = null;
+                            try { otherDeck.pause(); } catch (_) {}
+                        } else {
+                            cancelSpeech(true);
                         }
                         state.isPlaying = true;
                         updateUI();
