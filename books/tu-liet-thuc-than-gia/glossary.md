@@ -5,12 +5,35 @@
 - **Giọng văn**: Đô thị / Mạt thế / Dị năng — gọn, dứt khoát, lạnh lùng, thực tế; hội thoại tự nhiên, sắc bén, không sến cổ trang.
 - **Cấm văn convert**: Hạn chế tối đa lặp `"của"`, `"một cái"`, `"không khỏi"`, `"nhìn về phía"`, `"trong lòng thầm nghĩ"`.
 
-## Block B — Ma trận xưng hô cố định (Pronoun Matrix)
-- **Tần Tư Dương ↔ Lý Thiên Minh**: Lý Thiên Minh gọi `em / Tần Tư Dương / bạn học Tần` — xưng `tôi / thầy`; Tần Tư Dương gọi `ông / thầy Lý` — xưng `tôi`.
-- **Tần Tư Dương ↔ Bạn đồng trang lứa / người ngang hàng**: `tôi – cậu / ông` (hoặc gọi tên).
-- **Tần Tư Dương ↔ Cấp trên / Giáo sư / Cục trưởng**: `tôi – ngài / ông / Cục trưởng Phong / Hiệu trưởng Lý / Trưởng phòng Tiền`.
-- **Tần Tư Dương ↔ Đàn em / Người thân thiết**: `anh – chú / cậu`, `tôi – anh Triệu` (với Triệu Tứ Phương).
-- **Tần Tư Dương ↔ Kẻ địch / Lúc xung đột**: `tao – mày` hoặc `tôi – ngươi / ông`.
+## Block B — Ma trận xưng hô cố định (2-Way Pronoun Matrix)
+**Mỗi ô chỉ CHỐT 1 cặp duy nhất — CẤM ghi nhiều lựa chọn kiểu `a / b` khiến các agent dịch song song chọn khác nhau. CẤM tuyệt đối `tôi – ngươi`.**
+
+| Nhân vật A (Giới tính) | Nhân vật B (Giới tính) | A xưng – gọi B | B xưng – gọi A | Ghi chú / Ngoại lệ |
+| --- | --- | --- | --- | --- |
+| Tần Tư Dương (Nam) | Lý Thiên Minh (Nam, giáo sư) | `tôi – thầy Lý` | `tôi – cậu` | Cấm Lý Thiên Minh gọi `em` |
+| Tần Tư Dương (Nam) | Triệu Long Phi (Nam, Hiệu trưởng ĐH Nam Vinh) | `tôi – Hiệu trưởng Triệu` | `tôi – cậu` | |
+| Tần Tư Dương (Nam) | Hồ Thiền (Nam, Thánh Tử Trạch Thế Giáo) | `tôi – cậu` | `tôi – Tần tiên sinh` | Xưng hô lịch sự, giữ khoảng cách |
+| Tần Tư Dương (Nam) | Ôn Thư (Nữ, bạn học) | `tôi – cậu` | `tôi – cậu` | Bạn học ngang hàng |
+| Tần Tư Dương (Nam) | Lục Đạo Hưng (Nam, Giáo sư Viện Địa Hưng) | `tôi – Giáo sư Lục` | `tôi – cậu` | |
+| Tần Tư Dương (Nam) | Trương Cuồng (Nam, Viện trưởng Dục Tài) | `tôi – ông` | `tôi – cậu` | Đồng minh thân cận |
+| Tần Tư Dương (Nam) | Triệu Tứ Phương (Nam, đàn anh) | `tôi – anh Triệu` | `anh – cậu` | Thân thiết |
+| Tần Tư Dương (Nam) | Tiền Vấn Đạo (Nam, đồng minh) | `tôi – cậu` | `tôi – cậu` | Ngang hàng |
+| Tần Tư Dương (Nam) | Cố Vân Bằng (Nam, bạn học cùng khóa) | `tôi – cậu` | `tôi – cậu` | Ngang hàng |
+| Tần Tư Dương (Nam) | Quách Cửu Tiêu (Nam, kẻ địch) | `tôi – ông` (trở mặt: `tao – mày`) | `tôi – cậu` (trở mặt: `tao – mày`) | Cấm `tôi – ngươi` |
+| Tần Tư Dương (Nam) | Hiến Tế Cự Đằng (Thần minh) | `tôi – ngài` (đối đầu: `ta – ngươi`) | `ta – ngươi` | **CẤM `tôi – ngươi` trong cùng 1 lời thoại** |
+| Tần Tư Dương (Nam) | Roylena (Nữ, người nước ngoài) | `tôi – cô` | `tôi – anh` | |
+| Tần Tư Dương (Nam) | Chris / Jonathan / Harrison / Lauderno / Orlov / Florensa (Nam, nước ngoài) | `tôi – ông` (Thống đốc Jonathan: `tôi – ngài`) | `tôi – anh` | |
+| Tần Tư Dương (Nam) | Đoạn Trọng Phảng (Nam, đàn anh ĐH Nam Vinh) | `tôi – đàn anh Đoạn` | `tôi – cậu` | |
+| Tần Tư Dương (Nam) | Hàn Lăng Dã (Nam, cháu Tư lệnh Hàn Hội Chi) | `tôi – cậu` (trở mặt: `tao – mày`) | `tôi – cậu` (trở mặt: `tao – mày`) | |
+| Tần Tư Dương (Nam) | Thôi Xán Huân (Nam, đối thủ phe địch) | `tôi – ông` (trở mặt: `tao – mày`) | `tôi – cậu` (trở mặt: `tao – mày`) | |
+| Tần Tư Dương (Nam) | Cố Uy Dương (Nam, đại nhân vật nhà họ Cố) | `tôi – ngài` | `tôi – cậu` | |
+| Tần Tư Dương (Nam) | Phó Vạn Lý (Nam, sinh viên ĐH Nam Vinh) | `tôi – cậu` | `tôi – cậu` | |
+| Tần Tư Dương (Nam) | Hàn Hội Chi (Nam, Tư lệnh Quân đoàn họ Hàn) | `tôi – Tư lệnh Hàn` | `tôi – cậu` | |
+| Tần Tư Dương (Nam) | Tạ Đạo Thanh (Nam, đối thủ thi đấu) | `tôi – cậu` | `tôi – cậu` | |
+| Tần Tư Dương (Nam) | Tần Doanh Quang (Nam, đại nhân vật trên khán đài) | `tôi – ông` | `tôi – cậu` | |
+| Mặc định: Tần Tư Dương | Cấp trên / Cục trưởng / Hiệu trưởng khác | `tôi – ngài` (hoặc `tôi – [Chức danh + Họ]`) | `tôi – cậu` | |
+| Mặc định: Tần Tư Dương | Bạn đồng trang lứa / người lạ ngang hàng | `tôi – cậu` | `tôi – cậu` | |
+| Mặc định: Tần Tư Dương | Kẻ địch / lúc đánh nhau | `tao – mày` | `tao – mày` | **CẤM `tôi – ngươi`** |
 
 ## Block C — Khóa dấu câu, ngoặc hệ thống & trật tự chức danh (Formatting Lock)
 - **Lời thoại**: Bắt buộc dùng ngoặc kép `"..."`, **CẤM TUYỆT ĐỐI** dùng gạch đầu dòng `- ...` đầu dòng thoại.
@@ -52,7 +75,8 @@
 | 秦思洋 | Tần Tư Dương | Nhân vật chính (Tiểu Tần) |
 | 李天明 | Lý Thiên Minh | Lão Lý |
 | 钱问道 | Tiền Vấn Đạo | |
-| 温书 | Ôn Thư | |
+| 温舒 | Ôn Thư | Nữ, bạn học cùng lớp/trường |
+| 胡蝉 | Hồ Thiền | Nam, Thánh Tử Trạch Thế Giáo |
 | 李静文 | Lý Tĩnh Văn | |
 | 赵四方 | Triệu Tứ Phương | Tiểu Triệu |
 | 王德发 | Vương Đức Phát | |
@@ -71,6 +95,14 @@
 | 陈风河 | Trần Phong Hà | |
 | 孤舟 | Cô Chu | |
 | 封守本 | Phong Thủ Bản | Cục trưởng Quản Lý Cục |
+| 段重舫 | Đoạn Trọng Phảng | Nam, đàn anh ĐH Nam Vinh |
+| 韩凌野 | Hàn Lăng Dã | Nam, cháu Tư lệnh Hàn Hội Chi |
+| 崔灿勋 | Thôi Xán Huân | Nam, đối thủ phe địch |
+| 顾威扬 | Cố Uy Dương | Nam, đại nhân vật nhà họ Cố |
+| 傅万里 | Phó Vạn Lý | Nam, sinh viên ĐH Nam Vinh |
+| 韩会之 | Hàn Hội Chi | Nam, Tư lệnh Quân đoàn họ Hàn |
+| 谢道清 | Tạ Đạo Thanh | Nam, đối thủ thi đấu |
+| 秦嬴光 | Tần Doanh Quang | Nam, đại nhân vật trên khán đài |
 
 ### Biệt danh trên diễn đàn
 | Tiếng Trung | Tiếng Việt | Ghi chú |

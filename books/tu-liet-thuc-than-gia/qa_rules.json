@@ -4,6 +4,20 @@
   "system_keywords": ["Kỹ năng", "Nhiệm vụ", "Tự Liệt", "Cảnh giới", "Vật phẩm"],
   "banned_narrator_pronouns": ["anh ta", "cậu ta"],
   "banned_pronoun_max_per_chapter": 3,
+  "mixed_dialogue_pronoun_pairs": [
+    ["tôi", "ngươi"],
+    ["tôi", "mày"],
+    ["tao", "ngài"],
+    ["tao", "cậu"],
+    ["em", "ông"],
+    ["cháu", "mày"]
+  ],
+  "dialogue_title_pronoun_rules": [
+    {
+      "titles": ["thầy Lý", "Hiệu trưởng Triệu", "Giáo sư Lục", "Cục trưởng Phong", "Tần tiên sinh", "Tần tổng"],
+      "banned_pronouns": ["mày", "tao", "ngươi"]
+    }
+  ],
   "forbidden_terms": {
     "Ví dụ biến thể sai": "Thuật ngữ chuẩn"
   }
