@@ -46,6 +46,8 @@
   - `克里斯 → Chris`, `乔治亚·沃伦 → Georgia Warren`, `莎莉·沃伦 → Sally Warren`
   - Nhân vật mới (Ch 251–400): `陆道兴 → Lục Đạo Hưng`, `郭九霄 → Quách Cửu Tiêu`
   - Thuật ngữ mới (Ch 251–400): `【秦思洋后援会】 → 【Hội Hậu Thuẫn Tần Tư Dương】`, `【奇迹楼】 → 【Kỳ Tích Lâu】`, `【思洋楼】 → 【Tư Dương Lâu】`, `【奇迹哥】 → 【Kỳ Tích Ca】`, `【玉面小飞龙】 → 【Ngọc Diện Tiểu Phi Long】`, `【舞影者】 → 【Vũ Ảnh Giả】`, `【古斗士】 → 【Cổ Đấu Sĩ】`, `【潜行刺客】 → 【Tiềm Hành Thích Khách】`, `【泰坦茅草】 → 【Thái Thản Mao Thảo】`
+  - Tên phương Tây & thuật ngữ mới (Ch 401–1200): `杰里·沃伦 → Jerry Warren`, `凯尔·沃伦 → Kyle Warren`, `米尔斯·理查尔 → Miles Richard`, `乌利特·理查尔 → Ulit Richard`, `布鲁诺·费迪南德 → Bruno Ferdinand`, `亚历山大·伊万诺夫 → Alexander Ivanov`, `佐夫·凡 → Zov Van`
+  - Thuật ngữ `【...】` mới (Ch 401–1200): `【灭世残卷】 → 【Diệt Thế Tàn Quyển】`, `【五好学生】 → 【Ngũ Hảo Học Sinh】`, `【飨邦】 → 【Hưởng Bang】`, `【余辜】 → 【Dư Cô】`, `【元暴力】 → 【Nguyên Bạo Lực】`, `【演替考核】 → 【Diễn Thế Khảo Hạch】`, `【残念】 → 【Tàn Niệm】`, `【信徒之路】 → 【Tín Đồ Chi Lộ】`, `【浮生】 → 【Phù Sinh】`, `【天君】 → 【Thiên Quân】`, `【元序列】 → 【Nguyên Tự Liệt】`, `【贪魂】 → 【Tham Hồn】`, `【本元星辉】 → 【Bản Nguyên Tinh Huy】`, `【晨曦级】 → 【Thần Hi Cấp】`, `【浅尝化神】 → 【Thiển Thường Hóa Thần】`, `【死者】 → 【Tử Giả】`, `【神赐】 → 【Thần Tứ】`, `【修罗】 → 【Tu La】`, `【南荣三鬼】 → 【Nam Vinh Tam Quỷ】`, `【缪斯】 → 【Mâu Tư】`, `【心守】 → 【Tâm Thủ】`, `【小秦王】 → 【Tiểu Tần Vương】`, `【演替序域】 → 【Diễn Thế Tự Vực】`, `【借命灯】 → 【Tá Mệnh Đăng】`, `【寂灭同行】 → 【Tịch Diệt Đồng Hành】`
 
 ## Block D — Đoạn văn mẫu chuẩn (Golden Sample)
 > Tần Tư Dương cuối cùng vẫn ngồi xuống.
