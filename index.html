@@ -349,6 +349,32 @@
             font-size: 14px;
         }
 
+        /* Swipe Toast Feedback */
+        .swipe-toast {
+            position: fixed;
+            bottom: 88px;
+            left: 50%;
+            transform: translateX(-50%) translateY(12px);
+            background: var(--card-bg);
+            color: var(--text-color);
+            border: 1px solid var(--accent);
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+            z-index: 200;
+            white-space: nowrap;
+        }
+
+        .swipe-toast.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
         /* Mobile Hamburger */
         .menu-toggle {
             display: none;
@@ -772,6 +798,7 @@
                 </div>
             </div>
         </div>
+        <div class="swipe-toast" id="swipeToast"></div>
     </div>
 
     <script>
@@ -981,6 +1008,90 @@
 
         function toggleSidebar() {
             document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        let swipeToastTimer = null;
+        function showSwipeToast(msg) {
+            const el = document.getElementById('swipeToast');
+            if (!el) return;
+            el.innerText = msg;
+            el.classList.add('visible');
+            if (swipeToastTimer) clearTimeout(swipeToastTimer);
+            swipeToastTimer = setTimeout(() => {
+                el.classList.remove('visible');
+            }, 1400);
+        }
+
+        function initSwipeNavigation() {
+            const mainEl = document.querySelector('#readerView main');
+            if (!mainEl) return;
+
+            let startX = 0;
+            let startY = 0;
+            let startTime = 0;
+            let tracking = false;
+
+            mainEl.addEventListener('touchstart', (e) => {
+                if (e.touches.length !== 1) {
+                    tracking = false;
+                    return;
+                }
+                if (!currentBook || !chapters.length) {
+                    tracking = false;
+                    return;
+                }
+                if (e.target.closest('button, a, input, select, textarea, label, .top-nav, .audio-player-bar, .audio-settings-popover')) {
+                    tracking = false;
+                    return;
+                }
+                const touch = e.touches[0];
+                if (touch.clientX < 24 || touch.clientX > window.innerWidth - 24) {
+                    tracking = false;
+                    return;
+                }
+                startX = touch.clientX;
+                startY = touch.clientY;
+                startTime = Date.now();
+                tracking = true;
+            }, { passive: true });
+
+            mainEl.addEventListener('touchend', (e) => {
+                if (!tracking || e.changedTouches.length !== 1) return;
+                tracking = false;
+
+                if (window.getSelection && String(window.getSelection()).trim().length > 0) return;
+
+                const touch = e.changedTouches[0];
+                const dx = touch.clientX - startX;
+                const dy = touch.clientY - startY;
+                const dt = Date.now() - startTime;
+
+                if (dt > 650 || Math.abs(dx) < 65 || Math.abs(dx) <= Math.abs(dy) * 1.8) {
+                    return;
+                }
+
+                const sidebar = document.getElementById('sidebar');
+                if (sidebar && sidebar.classList.contains('open')) {
+                    if (dx < 0) sidebar.classList.remove('open');
+                    return;
+                }
+
+                if (dx < 0) {
+                    if (currentChapterIndex < chapters.length - 1) {
+                        nextChapter();
+                        showSwipeToast('Chương tiếp theo →');
+                    } else {
+                        showSwipeToast('Đã ở chương mới nhất');
+                    }
+                } else {
+                    if (currentChapterIndex > 0) {
+                        prevChapter();
+                        showSwipeToast('← Chương trước');
+                    } else {
+                        showSwipeToast('Đang ở chương đầu tiên');
+                    }
+                }
+            }, { passive: true });
         }
 
         /* ---------- Utilities ---------- */
@@ -2141,6 +2252,7 @@
             if (savedFontSize) changeFontSize(parseInt(savedFontSize) - fontSize);
 
             AudioReader.init();
+            initSwipeNavigation();
             await loadBooks();
             await handleRoute();
             window.addEventListener('hashchange', handleRoute);

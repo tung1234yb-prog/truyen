@@ -7,6 +7,10 @@
 
 ## Block B — Ma trận xưng hô cố định (2-Way Pronoun Matrix)
 **Mỗi ô chỉ CHỐT 1 cặp duy nhất — CẤM ghi nhiều lựa chọn kiểu `a / b` khiến các agent dịch song song chọn khác nhau. CẤM tuyệt đối `tôi – ngươi`.**
+- **1 câu thoại = 1 hệ xưng hô duy nhất**: Trong cùng một lời thoại, bắt buộc thống nhất 1 hệ (`tôi – ông/bà/cậu/anh/chị/cô/ngài`, HOẶC `tao – mày / tụi bay / chúng mày`, HOẶC `ta – ngươi` với thần minh/dị tộc). **CẤM TUYỆT ĐỐI** pha trộn lệch bậc kiểu `tao – ông`, `tôi – mày`, `tôi – tao`, `ta – mày`, `tao – ngươi`.
+- **Quy tắc đáp trả 2 chiều**:
+  - Với đồng minh/cấp trên thân quen (`Triệu Long Phi`, `Lý Thiên Minh`, `Lục Đạo Hưng`, `Trương Cuồng`): luôn giữ cố định theo bảng (`tôi – cậu` / `tôi – ông/Hiệu trưởng Triệu/thầy Lý`), **CẤM** tự ý đổi sang `tao – mày`.
+  - Khi kẻ địch chửi `tao – mày`: nếu Tần Tư Dương đang giữ thái độ bề trên/lạnh lùng cà khịa thì dùng trọn vẹn `tôi – ông/cậu/anh` (tuyệt đối không lọt chữ `mày`/`tao` vào câu có `tôi`); còn một khi đã chửi nhau hoặc giao chiến sinh tử xưng `tao – mày` thì cả hai phía dùng `tao – mày` xuyên suốt.
 
 | Nhân vật A (Giới tính) | Nhân vật B (Giới tính) | A xưng – gọi B | B xưng – gọi A | Ghi chú / Ngoại lệ |
 | --- | --- | --- | --- | --- |
@@ -50,6 +54,7 @@
   - Thuật ngữ `【...】` mới (Ch 401–1200): `【灭世残卷】 → 【Diệt Thế Tàn Quyển】`, `【五好学生】 → 【Ngũ Hảo Học Sinh】`, `【飨邦】 → 【Hưởng Bang】`, `【余辜】 → 【Dư Cô】`, `【元暴力】 → 【Nguyên Bạo Lực】`, `【演替考核】 → 【Diễn Thế Khảo Hạch】`, `【残念】 → 【Tàn Niệm】`, `【信徒之路】 → 【Tín Đồ Chi Lộ】`, `【浮生】 → 【Phù Sinh】`, `【天君】 → 【Thiên Quân】`, `【元序列】 → 【Nguyên Tự Liệt】`, `【贪魂】 → 【Tham Hồn】`, `【本元星辉】 → 【Bản Nguyên Tinh Huy】`, `【晨曦级】 → 【Thần Hi Cấp】`, `【浅尝化神】 → 【Thiển Thường Hóa Thần】`, `【死者】 → 【Tử Giả】`, `【神赐】 → 【Thần Tứ】`, `【修罗】 → 【Tu La】`, `【南荣三鬼】 → 【Nam Vinh Tam Quỷ】`, `【缪斯】 → 【Mâu Tư】`, `【心守】 → 【Tâm Thủ】`, `【小秦王】 → 【Tiểu Tần Vương】`, `【演替序域】 → 【Diễn Thế Tự Vực】`, `【借命灯】 → 【Tá Mệnh Đăng】`, `【寂灭同行】 → 【Tịch Diệt Đồng Hành】`
   - Tên phương Tây mới (Ch 1201–1500): `罗伊特 → Royt`, `丹尼·沃伦 → Danny Warren`, `卡琳娜·沃伦 → Karina Warren`, `加特森·施坦因 → Gatson Stein`, `文森特·史密斯 → Vincent Smith`, `布鲁斯·理查尔 → Bruce Richard`
   - Thuật ngữ `【...】` mới (Ch 1201–1500): `【演替元域】 → 【Diễn Thế Nguyên Vực】`, `【维序】 → 【Duy Tự】`, `【元暴宴场】 → 【Nguyên Bạo Yến Trường】`, `【决斗荣耀】 → 【Quyết Đấu Vinh Diệu】`, `【元暴力域】 → 【Nguyên Bạo Lực Vực】`, `【亵渎盛宴】 → 【Tiết Độc Thịnh Yến】`, `【自证之途】 → 【Tự Chứng Chi Đồ】`, `【灭世结界】 → 【Diệt Thế Kết Giới】`, `【藤蔓巨力】 → 【Đằng Mạn Cự Lực】`, `【浅尝封神】 → 【Thiển Thường Phong Thần】`
+  - Tên phương Tây & thuật ngữ mới (Ch 1501–1700): `瑞希·凡 → Rex Van`, `阿丽蒙·让 → Alimont Jean`, `诺斯曼·让 → Northman Jean`, `诺曼·理查尔 → Norman Richard`, `亨利·诺曼·白求恩 → Henry Norman Bethune`, `【演替星竞】 → 【Diễn Thế Tinh Cạnh】`, `【奇迹者】 → 【Kỳ Tích Giả】`, `【域主】 → 【Vực Chủ】`, `【星主】 → 【Tinh Chủ】`, `【灭世殿】 → 【Diệt Thế Điện】`, `【假死托生】 → 【Giả Tử Thác Sinh】`, `【英烈公园】 → 【Anh Liệt Công Viên】`, `【演替契约】 → 【Diễn Thế Khế Ước】`, `【摆渡司】 → 【Bãi Độ Ti】`, `【谕司】 → 【Dụ Ti】`
 
 ## Block D — Đoạn văn mẫu chuẩn (Golden Sample)
 > Tần Tư Dương cuối cùng vẫn ngồi xuống.
